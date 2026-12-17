@@ -6,8 +6,11 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, Field, ValidationError
 
+from logger import get_logger
+
 BASE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = BASE_DIR / "config.yaml"
+logger = get_logger("config")
 
 
 # Friendly error raised for unreadable, malformed, or invalid config files.
@@ -83,6 +86,7 @@ def load_config(path: str | Path | None = None) -> AppConfig:
     """Load config.yaml and fill any missing values from low/default settings."""
     config_path = Path(path) if path is not None else CONFIG_PATH
     defaults = AppConfig().model_dump()
+    logger.debug("Loading configuration from %s", config_path)
 
     raw: dict[str, Any] = {}
     if config_path.exists():
@@ -90,20 +94,33 @@ def load_config(path: str | Path | None = None) -> AppConfig:
             with config_path.open("r", encoding="utf-8") as f:
                 loaded = yaml.safe_load(f) or {}
         except yaml.YAMLError as exc:
+            logger.error("Invalid YAML in config file '%s': %s", config_path, exc)
+            logger.debug("YAML parse failure details", exc_info=True)
             raise ConfigError(f"Invalid YAML in config file '{config_path}': {exc}") from exc
         except OSError as exc:
+            logger.error("Could not read config file '%s': %s", config_path, exc)
+            logger.debug("Config read failure details", exc_info=True)
             raise ConfigError(f"Could not read config file '{config_path}': {exc}") from exc
 
         if not isinstance(loaded, dict):
+            logger.error("Config file '%s' is not a YAML mapping", config_path)
             raise ConfigError(
                 f"Config file '{config_path}' must contain a YAML mapping at the top level."
             )
         raw = loaded
+    else:
+        logger.info("Config file not found at '%s'; using defaults", config_path)
 
     try:
-        return AppConfig.model_validate(_deep_merge(defaults, raw))
+        config = AppConfig.model_validate(_deep_merge(defaults, raw))
     except ValidationError as exc:
+        logger.error("Invalid config values in '%s': %s", config_path, exc)
+        logger.debug("Config validation failure details", exc_info=True)
         raise ConfigError(f"Invalid config values in '{config_path}': {exc}") from exc
+
+    logger.info("Configuration loaded from '%s'", config_path)
+    logger.debug("Resolved configuration: %s", config.model_dump())
+    return config
 
 
 # Turn a configured relative path into a full path based at the project folder.

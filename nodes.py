@@ -4,8 +4,12 @@ from typing import Any, Literal
 
 from langchain_core.messages import AIMessage, SystemMessage
 
+from logger import get_logger
 from schema import AgentState, RouteDecision
 from tools import create_ticket, lookup_tickets, search_knowledge_base
+
+llm_logger = get_logger("llm")
+graph_logger = get_logger("graph")
 
 # Prompt that tells the router LLM how to classify intent and extract fields.
 ROUTER_PROMPT = """You are the routing brain for an AI IT Support Assistant.
@@ -54,6 +58,7 @@ def _router_failure_result(
     error_message: str,
     raw_message: Any = None,
 ) -> dict:
+    llm_logger.warning("Router failure: %s", error_message)
     input_tokens, output_tokens = extract_token_usage(raw_message)
     return {
         "intent": "clarify",
@@ -74,11 +79,14 @@ def _router_failure_result(
 # Node 1: ask the router LLM for a typed RouteDecision and update graph state.
 def conditional_router(state: AgentState, router_llm: Any) -> dict:
     """Classify the conversation and extract structured route fields."""
+    llm_logger.debug("Router LLM call with %d message(s)", len(state["messages"]))
     try:
         raw_result = router_llm.invoke(
             [SystemMessage(content=ROUTER_PROMPT), *state["messages"]]
         )
     except Exception as exc:
+        llm_logger.error("Router LLM call failed: %s: %s", type(exc).__name__, exc)
+        llm_logger.debug("Router LLM failure details", exc_info=True)
         return _router_failure_result(
             state,
             f"[ERROR] AI routing service failed: {type(exc).__name__}: {exc}",
@@ -105,6 +113,14 @@ def conditional_router(state: AgentState, router_llm: Any) -> dict:
         )
 
     input_tokens, output_tokens = extract_token_usage(raw_message)
+    llm_logger.info(
+        "Router decision intent=%s employee_id=%s ticket_id=%s tokens=%d/%d",
+        decision.intent,
+        decision.employee_id,
+        decision.ticket_id,
+        input_tokens,
+        output_tokens,
+    )
     return {
         "intent": decision.intent,
         "employee_id": decision.employee_id or state.get("employee_id"),
@@ -132,6 +148,8 @@ def knowledge_node(state: AgentState) -> dict:
     try:
         kb_result = search_knowledge_base.invoke({"query": last_user_msg})
     except Exception as exc:
+        graph_logger.error("Knowledge tool failed: %s: %s", type(exc).__name__, exc)
+        graph_logger.debug("Knowledge tool failure details", exc_info=True)
         kb_result = f"[ERROR] Knowledge base tool failed: {type(exc).__name__}: {exc}"
     return {"tool_output": kb_result}
 
@@ -148,6 +166,8 @@ def search_ticket_node(state: AgentState) -> dict:
             {"employee_id": emp_id or None, "ticket_id": ticket_id}
         )
     except Exception as exc:
+        graph_logger.error("Ticket lookup tool failed: %s: %s", type(exc).__name__, exc)
+        graph_logger.debug("Ticket lookup tool failure details", exc_info=True)
         return {
             "duplicate_found": False,
             "tool_output": f"[ERROR] Ticket lookup tool failed: {type(exc).__name__}: {exc}",
@@ -191,6 +211,8 @@ def create_ticket_node(state: AgentState) -> dict:
             }
         )
     except Exception as exc:
+        graph_logger.error("Ticket creation tool failed: %s: %s", type(exc).__name__, exc)
+        graph_logger.debug("Ticket creation tool failure details", exc_info=True)
         creation_result = f"[ERROR] Ticket creation tool failed: {type(exc).__name__}: {exc}"
     combined_output = f"{state.get('tool_output', '')}\n{creation_result}".strip()
     return {"tool_output": combined_output}
@@ -208,9 +230,12 @@ def respond_node(state: AgentState, base_llm: Any) -> dict:
             f"--- RETRIEVED TOOL OUTPUT ---\n{state.get('tool_output', 'No tool executed.')}"
         )
     )
+    llm_logger.debug("Responder LLM call with %d message(s)", len(state["messages"]))
     try:
         reply = base_llm.invoke([context_msg, *state["messages"]])
     except Exception as exc:
+        llm_logger.error("Responder LLM call failed: %s: %s", type(exc).__name__, exc)
+        llm_logger.debug("Responder LLM failure details", exc_info=True)
         return {
             "messages": [
                 AIMessage(
@@ -223,6 +248,13 @@ def respond_node(state: AgentState, base_llm: Any) -> dict:
         }
 
     input_tokens, output_tokens = extract_token_usage(reply)
+    llm_logger.info(
+        "Responder LLM reply tokens=%d/%d total=%d/%d",
+        input_tokens,
+        output_tokens,
+        int(state.get("input_tokens", 0) or 0) + input_tokens,
+        int(state.get("output_tokens", 0) or 0) + output_tokens,
+    )
     return {
         "messages": [reply],
         "input_tokens": int(state.get("input_tokens", 0) or 0) + input_tokens,
@@ -236,9 +268,12 @@ def route_after_router(
 ) -> Literal["knowledge_node", "search_ticket_node", "respond_node"]:
     intent = state.get("intent")
     if intent == "knowledge":
+        graph_logger.debug("Route intent=%s -> knowledge_node", intent)
         return "knowledge_node"
     if intent in {"lookup", "create"}:
+        graph_logger.debug("Route intent=%s -> search_ticket_node", intent)
         return "search_ticket_node"
+    graph_logger.debug("Route intent=%s -> respond_node", intent)
     return "respond_node"
 
 
@@ -247,5 +282,7 @@ def route_after_ticket_search(
     state: AgentState,
 ) -> Literal["create_ticket_node", "respond_node"]:
     if state.get("intent") == "create" and not state.get("duplicate_found"):
+        graph_logger.debug("Route after ticket search -> create_ticket_node")
         return "create_ticket_node"
+    graph_logger.debug("Route after ticket search -> respond_node")
     return "respond_node"

@@ -7,6 +7,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from config import AppConfig, load_config
+from logger import get_logger
 from nodes import (
     conditional_router,
     create_ticket_node,
@@ -18,10 +19,19 @@ from nodes import (
 )
 from schema import AgentState, RouteDecision
 
+logger = get_logger("graph")
+
 
 # Create the responder LLM and the structured-output router LLM from config.
 def _build_llms(config: AppConfig, model_name: str | None = None):
     model = model_name or config.model.name
+    logger.debug(
+        "Building LLMs model=%s temperature=%s router_temperature=%s max_tokens=%s",
+        model,
+        config.model.temperature,
+        config.router.temperature,
+        config.model.max_tokens,
+    )
     common = {"model": model, "max_tokens": config.model.max_tokens}
     base_llm = ChatOpenAI(temperature=config.model.temperature, **common)
     router_llm = ChatOpenAI(
@@ -34,6 +44,7 @@ def _build_llms(config: AppConfig, model_name: str | None = None):
 def build_agent(config: AppConfig | None = None, model_name: str | None = None):
     """Build and compile the explicit LangGraph workflow."""
     config = config or load_config()
+    logger.info("Building agent graph with model=%s", model_name or config.model.name)
     base_llm, router_llm = _build_llms(config, model_name=model_name)
 
     # Register every workflow node; partial() binds each node's LLM dependency.
@@ -68,4 +79,6 @@ def build_agent(config: AppConfig | None = None, model_name: str | None = None):
     builder.add_edge("respond_node", END)
 
     # MemorySaver keeps per-thread conversation state between Streamlit turns.
-    return builder.compile(checkpointer=MemorySaver())
+    compiled = builder.compile(checkpointer=MemorySaver())
+    logger.info("Agent graph compiled successfully")
+    return compiled

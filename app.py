@@ -6,7 +6,10 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from config import AppConfig, ConfigError, load_config
 from graph import build_agent
+from logger import configure_logging_from_cli, get_logger
 from schema import ChatMessage, SessionMemory, TicketDraft
+
+logger = get_logger("ui")
 
 # UI choices and fallback text shared by the Streamlit views.
 CATEGORIES = ["VPN", "Hardware", "Identity", "Software", "Other"]
@@ -127,8 +130,10 @@ def init_session_state(config: AppConfig | None = None) -> None:
     """Initialize Streamlit memory and the compiled agent once per session."""
     if "memory" not in st.session_state:
         st.session_state.memory = new_session_memory()
+        logger.debug("Created new session memory thread_id=%s", st.session_state.memory.thread_id)
     if "agent" not in st.session_state:
         st.session_state.agent = build_agent(config or load_config())
+        logger.debug("Created compiled agent for Streamlit session")
 
 
 # Run one user query through the graph, log results, and update UI memory.
@@ -141,6 +146,7 @@ def _run_graph_turn(prompt_text: str, config: AppConfig | None = None) -> None:
     input_tokens = 0
     output_tokens = 0
     estimated_cost = 0.0
+    logger.debug("Starting graph turn thread_id=%s prompt=%r", memory.thread_id, prompt_text)
 
     try:
         result = st.session_state.agent.invoke(
@@ -151,6 +157,14 @@ def _run_graph_turn(prompt_text: str, config: AppConfig | None = None) -> None:
         input_tokens = int(result.get("input_tokens", 0) or 0)
         output_tokens = int(result.get("output_tokens", 0) or 0)
         estimated_cost = estimate_cost(input_tokens, output_tokens, app_config)
+        logger.info(
+            "Graph turn complete intent=%s tokens=%d/%d estimated_cost=$%.6f",
+            result.get("intent", "unknown"),
+            input_tokens,
+            output_tokens,
+            estimated_cost,
+        )
+        logger.debug("Graph result state keys=%s", sorted(result.keys()))
         memory.tool_logs.append(build_log_entry(result, app_config))
 
         if is_ticket_flow(prompt_text, result):
@@ -163,6 +177,8 @@ def _run_graph_turn(prompt_text: str, config: AppConfig | None = None) -> None:
         final_ai = extract_final_ai_message(result.get("messages", []))
 
     except Exception as exc:
+        logger.error("Graph turn failed: %s: %s", type(exc).__name__, exc)
+        logger.debug("Graph turn failure details", exc_info=True)
         final_ai = f"Workflow error: {type(exc).__name__}: {exc}"
         memory.tool_logs.append(build_log_entry({"tool_output": final_ai}, app_config))
         memory.show_ticket_form = False
@@ -181,6 +197,7 @@ def _run_graph_turn(prompt_text: str, config: AppConfig | None = None) -> None:
 # Streamlit entry point: load config, initialize state, and render the app.
 def main() -> None:
     load_dotenv()
+    configure_logging_from_cli()
     st.set_page_config(page_title="AI IT Support Assistant", page_icon="🛠️", layout="centered")
     st.title("AI IT Support Assistant")
     st.caption("LangGraph Explicit Workflow • Conditional Router • Ticket Validation • Knowledge Base")
@@ -188,6 +205,7 @@ def main() -> None:
     try:
         config: AppConfig = load_config()
     except ConfigError as exc:
+        logger.error("Startup configuration error: %s", exc)
         st.error(f"Configuration error: {exc}")
         st.stop()
         return
@@ -195,6 +213,8 @@ def main() -> None:
     try:
         init_session_state(config)
     except Exception as exc:
+        logger.error("Workflow initialization failed: %s: %s", type(exc).__name__, exc)
+        logger.debug("Workflow initialization failure details", exc_info=True)
         st.error(
             f"Unable to initialize the AI workflow: {type(exc).__name__}: {exc}. "
             "Check your API key and configuration."

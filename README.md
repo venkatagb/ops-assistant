@@ -20,6 +20,7 @@ It is built with **LangGraph**, which lets us control the conversation as a clea
 | `tools.py` | The three tools that read/write local data files. |
 | `nodes.py` | The workflow steps (nodes) and routing decisions. |
 | `graph.py` | Connects nodes into a LangGraph workflow and compiles it. |
+| `logger.py` | Simple logging setup with aspect labels, optional timestamps, and `--debug`. |
 | `app.py` | Streamlit user interface and session state handling. |
 | `data/` | Local JSON/CSV files used by the tools. |
 | `tests.ipynb` | Notebook with tests for config, schemas, tools, nodes, graph, and UI helpers. |
@@ -356,7 +357,45 @@ Prices are configured in `config.yaml` under `model`.
 
 ---
 
-## 11. Running the app
+## 11. Logging
+
+`logger.py` wraps Python's built-in `logging` module with a small, app-specific API.
+
+Each log line shows:
+
+```text
+[2026-12-17 10:22:34] [TOOL] [INFO] lookup_tickets returned 3 ticket(s) for employee_id=EMP1024
+```
+
+- **Datetime** is optional (`include_datetime=True` by default).
+- **Aspect** labels the source: `CONFIG`, `TOOL`, `LLM`, `GRAPH`, or `UI`.
+- **Level** is standard `DEBUG`, `INFO`, `WARNING`, or `ERROR`.
+
+Use the helper loggers in code:
+
+```python
+from logger import get_logger
+
+logger = get_logger("tool")
+logger.info("lookup_tickets called")
+logger.debug("extra details shown only in debug mode")
+```
+
+### Command-line options
+
+By default the app logs at `INFO` level with timestamps.
+
+```bash
+streamlit run app.py -- --debug          # enable DEBUG logs
+streamlit run app.py -- --no-datetime    # hide timestamps
+streamlit run app.py -- --debug --no-datetime
+```
+
+With `--debug`, extra diagnostic details such as exception tracebacks and full config values are logged.
+
+---
+
+## 12. Running the app
 
 ```bash
 pip install -r requirements.txt
@@ -371,6 +410,6 @@ OPENAI_API_KEY=sk-...
 
 ---
 
-## 12. Running the tests
+## 13. Running the tests
 
-Open `tests.ipynb` in Jupyter and run all cells, or execute the code cells from the project root. The notebook tests config loading, error cases, schemas, tools, nodes, graph construction, and Streamlit helper functions.
+Open `tests.ipynb` in Jupyter and run all cells, or execute the code cells from the project root. The notebook tests config loading, error cases, schemas, tools, nodes, graph construction, logging, and Streamlit helper functions.

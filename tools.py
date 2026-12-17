@@ -10,6 +10,9 @@ from typing import Literal
 from langchain_core.tools import tool
 
 from config import AppConfig, load_config, resolve_path
+from logger import get_logger
+
+logger = get_logger("tool")
 
 
 # Internal error type used to turn missing/bad data files into safe tool messages.
@@ -25,6 +28,7 @@ def configure_tools(config: AppConfig | None = None) -> AppConfig:
     """Replace the config used by tools (also useful for isolated tests)."""
     global _CONFIG
     _CONFIG = config or load_config()
+    logger.debug("Tool configuration updated")
     return _CONFIG
 
 
@@ -34,6 +38,7 @@ def get_config() -> AppConfig:
     global _CONFIG
     if _CONFIG is None:
         _CONFIG = load_config()
+        logger.debug("Tool configuration loaded lazily")
     return _CONFIG
 
 
@@ -108,6 +113,7 @@ def _save_json_atomic(path: Path, data: list[dict]) -> None:
 @tool
 def search_knowledge_base(query: str) -> str:
     """Search the local IT knowledge base for troubleshooting articles and runbooks."""
+    logger.debug("search_knowledge_base called with query=%r", query)
     try:
         config = get_config()
         articles = _load_json(_storage_path("knowledge_base_path"))
@@ -126,17 +132,24 @@ def search_knowledge_base(query: str) -> str:
 
         scored.sort(key=lambda item: item[0], reverse=True)
         if not scored:
+            logger.info("search_knowledge_base found no matching articles")
             return "[KB] No matching knowledge base articles found."
 
+        selected = scored[: config.knowledge_base.top_k]
+        logger.info("search_knowledge_base matched %d article(s)", len(selected))
         lines = []
-        for _, art in scored[: config.knowledge_base.top_k]:
+        for _, art in selected:
             lines.append(
                 f"[KB:{art['id']}] {art['title']} ({art['category']}): {art['steps']}"
             )
         return "\n".join(lines)
     except DataFileError as exc:
+        logger.warning("Knowledge base unavailable: %s", exc)
+        logger.debug("Knowledge base file error details", exc_info=True)
         return f"[ERROR] Knowledge base unavailable: {exc}"
     except Exception as exc:
+        logger.error("Knowledge base search failed: %s", exc)
+        logger.debug("Knowledge base search error details", exc_info=True)
         return f"[ERROR] Knowledge base search failed: {exc}"
 
 
@@ -148,6 +161,7 @@ def lookup_tickets(employee_id: str | None = None, ticket_id: str | None = None)
     A ticket_id lookup does not require an employee_id; the employee is resolved
     from the matching ticket record.
     """
+    logger.debug("lookup_tickets called with employee_id=%r ticket_id=%r", employee_id, ticket_id)
     try:
         tickets = _load_json(_storage_path("tickets_path"))
         emp_id = (employee_id or "").strip().upper()
@@ -164,6 +178,7 @@ def lookup_tickets(employee_id: str | None = None, ticket_id: str | None = None)
                 # requiring the caller to supply an employee ID.
                 emp_id = matches[0]["employee_id"].strip().upper()
             elif not emp_id:
+                logger.info("lookup_tickets found no match for ticket_id=%s", target_ticket_id)
                 return f"[TICKET] No matching ticket found for {target_ticket_id}."
         elif emp_id:
             matches = [t for t in tickets if t["employee_id"].upper() == emp_id]
@@ -178,8 +193,10 @@ def lookup_tickets(employee_id: str | None = None, ticket_id: str | None = None)
         )
 
         if not matches:
+            logger.info("lookup_tickets found no tickets for employee_id=%s", emp_id)
             return f"{emp_summary}\n[TICKET] No matching tickets found."
 
+        logger.info("lookup_tickets returned %d ticket(s) for employee_id=%s", len(matches), emp_id)
         ticket_lines = [
             f"[TICKET:{t['ticket_id']}] {t['title']} | Category: {t['category']} | "
             f"Priority: {t['priority']} | Status: {t['status']}"
@@ -187,8 +204,12 @@ def lookup_tickets(employee_id: str | None = None, ticket_id: str | None = None)
         ]
         return "\n".join([emp_summary, *ticket_lines])
     except DataFileError as exc:
+        logger.warning("Ticket lookup data unavailable: %s", exc)
+        logger.debug("Ticket lookup file error details", exc_info=True)
         return f"[ERROR] Ticket lookup data unavailable: {exc}"
     except Exception as exc:
+        logger.error("Ticket lookup failed: %s", exc)
+        logger.debug("Ticket lookup error details", exc_info=True)
         return f"[ERROR] Ticket lookup failed: {exc}"
 
 
@@ -202,10 +223,17 @@ def create_ticket(
     priority: Literal["Low", "Medium", "High"] = "Medium",
 ) -> str:
     """Create a new IT support ticket after validating required fields and checking for duplicates."""
+    logger.debug(
+        "create_ticket called employee_id=%r category=%r priority=%r",
+        employee_id,
+        category,
+        priority,
+    )
     try:
         config = get_config()
         emp_id = employee_id.strip().upper()
         if not _find_employee(emp_id):
+            logger.warning("create_ticket rejected unknown employee_id=%s", emp_id)
             return f"[ERROR] Cannot create ticket: unknown employee_id '{emp_id}'. Ask the user to verify their ID."
 
         ticket_settings = config.tickets
@@ -213,6 +241,7 @@ def create_ticket(
             len(title.strip()) < ticket_settings.min_title_length
             or len(description.strip()) < ticket_settings.min_description_length
         ):
+            logger.warning("create_ticket rejected invalid title/description for employee_id=%s", emp_id)
             return "[ERROR] Cannot create ticket: provide a clearer title and issue description."
 
         tickets_path = _storage_path("tickets_path")
@@ -231,6 +260,12 @@ def create_ticket(
             None,
         )
         if duplicate:
+            logger.info(
+                "create_ticket blocked duplicate ticket_id=%s category=%s employee_id=%s",
+                duplicate["ticket_id"],
+                category,
+                emp_id,
+            )
             return (
                 f"[DUPLICATE] Active {category} ticket already exists: {duplicate['ticket_id']} "
                 f"({duplicate['title']}, Status: {duplicate['status']}). No new ticket created."
@@ -256,16 +291,28 @@ def create_ticket(
         }
         tickets.append(new_ticket)
         _save_json_atomic(tickets_path, tickets)
+        logger.info(
+            "create_ticket created ticket_id=%s for employee_id=%s category=%s",
+            new_ticket["ticket_id"],
+            emp_id,
+            category,
+        )
 
         return (
             f"[CREATED] Ticket {new_ticket['ticket_id']} opened for {emp_id} "
             f"({category}, Priority: {priority}, Status: Open)."
         )
     except DataFileError as exc:
+        logger.error("Cannot create ticket: %s", exc)
+        logger.debug("Ticket creation file error details", exc_info=True)
         return f"[ERROR] Cannot create ticket: {exc}"
     except OSError as exc:
+        logger.error("Cannot save ticket: %s", exc)
+        logger.debug("Ticket save error details", exc_info=True)
         return f"[ERROR] Cannot save ticket: {exc}"
     except Exception as exc:
+        logger.error("Ticket creation failed: %s", exc)
+        logger.debug("Ticket creation error details", exc_info=True)
         return f"[ERROR] Ticket creation failed: {exc}"
 
 
