@@ -1,3 +1,9 @@
+"""Workflow nodes for the LangGraph agent.
+
+Each node receives the shared AgentState and returns a dict of state updates.
+"Nodes" are the steps of the workflow; the graph in graph.py decides their order.
+"""
+
 from __future__ import annotations
 
 from typing import Any, Literal
@@ -30,9 +36,12 @@ Generate a clear, helpful response grounded strictly in the tool output provided
 """
 
 
-# Pull input/output token counts from LangChain message metadata.
 def extract_token_usage(message: Any) -> tuple[int, int]:
-    """Read (input_tokens, output_tokens) from a LangChain message."""
+    """Read (input_tokens, output_tokens) from a LangChain message.
+
+    Different versions of LangChain store usage in slightly different places, so
+    we check both the newer usage_metadata and the older response_metadata.
+    """
     if message is None:
         return 0, 0
 
@@ -52,12 +61,30 @@ def extract_token_usage(message: Any) -> tuple[int, int]:
     return 0, 0
 
 
-# Build a safe clarify state when the router LLM fails or returns bad data.
+def _latest_user_text(messages: list) -> str:
+    """Return the content of the most recent human message."""
+    for message in reversed(messages):
+        if message.type == "human":
+            return message.content
+    return ""
+
+
+def _unpack_router_result(raw_result: Any) -> tuple[Any, Any]:
+    """Handle both plain RouteDecision and include_raw=True dictionary results.
+
+    Returns (raw_message, decision). raw_message is used only for token counts.
+    """
+    if isinstance(raw_result, dict) and "parsed" in raw_result:
+        return raw_result.get("raw"), raw_result.get("parsed")
+    return None, raw_result
+
+
 def _router_failure_result(
     state: AgentState,
     error_message: str,
     raw_message: Any = None,
 ) -> dict:
+    """Build a safe clarify state when the router LLM fails or returns bad data."""
     llm_logger.warning("Router failure: %s", error_message)
     input_tokens, output_tokens = extract_token_usage(raw_message)
     return {
@@ -76,9 +103,8 @@ def _router_failure_result(
     }
 
 
-# Node 1: ask the router LLM for a typed RouteDecision and update graph state.
 def conditional_router(state: AgentState, router_llm: Any) -> dict:
-    """Classify the conversation and extract structured route fields."""
+    """Ask the router LLM for a RouteDecision and update the graph state."""
     llm_logger.debug("Router LLM call with %d message(s)", len(state["messages"]))
     try:
         raw_result = router_llm.invoke(
@@ -92,18 +118,14 @@ def conditional_router(state: AgentState, router_llm: Any) -> dict:
             f"[ERROR] AI routing service failed: {type(exc).__name__}: {exc}",
         )
 
-    raw_message = None
-    if isinstance(raw_result, dict) and "parsed" in raw_result:
-        raw_message = raw_result.get("raw")
-        decision = raw_result.get("parsed")
-        if decision is None:
-            return _router_failure_result(
-                state,
-                "[ERROR] AI routing service returned an invalid response. Please try again.",
-                raw_message=raw_message,
-            )
-    else:
-        decision = raw_result
+    raw_message, decision = _unpack_router_result(raw_result)
+
+    if decision is None:
+        return _router_failure_result(
+            state,
+            "[ERROR] AI routing service returned an invalid response. Please try again.",
+            raw_message=raw_message,
+        )
 
     if not isinstance(decision, RouteDecision):
         return _router_failure_result(
@@ -123,9 +145,9 @@ def conditional_router(state: AgentState, router_llm: Any) -> dict:
     )
     return {
         "intent": decision.intent,
+        # Keep employee/category/title/description from earlier turns if not repeated.
         "employee_id": decision.employee_id or state.get("employee_id"),
-        # Do not persist ticket_id across turns: a stale ID would override
-        # a later employee-scoped lookup or create flow.
+        # Do not persist ticket_id across turns; a stale ID could override a new query.
         "ticket_id": decision.ticket_id,
         "category": decision.category or state.get("category"),
         "title": decision.title or state.get("title"),
@@ -139,14 +161,11 @@ def conditional_router(state: AgentState, router_llm: Any) -> dict:
     }
 
 
-# Node 2: call the knowledge-base search tool using the latest user message.
 def knowledge_node(state: AgentState) -> dict:
     """Search the knowledge base using the latest user message."""
-    last_user_msg = next(
-        (m.content for m in reversed(state["messages"]) if m.type == "human"), ""
-    )
+    query = _latest_user_text(state["messages"])
     try:
-        kb_result = search_knowledge_base.invoke({"query": last_user_msg})
+        kb_result = search_knowledge_base.invoke({"query": query})
     except Exception as exc:
         graph_logger.error("Knowledge tool failed: %s: %s", type(exc).__name__, exc)
         graph_logger.debug("Knowledge tool failure details", exc_info=True)
@@ -154,13 +173,27 @@ def knowledge_node(state: AgentState) -> dict:
     return {"tool_output": kb_result}
 
 
-# Node 3: look up tickets and flag duplicates before a create action.
+def _find_duplicate_ticket_line(lookup_result: str, category: str) -> str | None:
+    """Find an active ticket line in the lookup output matching the category."""
+    category_text = f"Category: {category}".lower()
+    for line in lookup_result.splitlines():
+        if not line.startswith("[TICKET:"):
+            continue
+        lower_line = line.lower()
+        if category_text not in lower_line:
+            continue
+        if "status: open" in lower_line or "status: in progress" in lower_line:
+            return line
+    return None
+
+
 def search_ticket_node(state: AgentState) -> dict:
     """Look up tickets and detect duplicates before ticket creation."""
     emp_id = state.get("employee_id") or ""
-    # Ticket-ID lookup is global; create/lookup-by-employee stays scoped
-    # to the employee and ignores any stale ticket_id from earlier turns.
+    # Ticket-ID lookup is global; create/lookup-by-employee stays scoped to the
+    # employee and ignores any stale ticket_id from earlier turns.
     ticket_id = state.get("ticket_id") if state.get("intent") == "lookup" else None
+
     try:
         lookup_result = lookup_tickets.invoke(
             {"employee_id": emp_id or None, "ticket_id": ticket_id}
@@ -173,23 +206,15 @@ def search_ticket_node(state: AgentState) -> dict:
             "tool_output": f"[ERROR] Ticket lookup tool failed: {type(exc).__name__}: {exc}",
         }
 
-    # When creating a ticket, check if an active ticket already exists in the same category
     is_duplicate = False
     if state.get("intent") == "create" and state.get("category"):
-        target_cat = f"Category: {state['category']}".lower()
-        for line in lookup_result.splitlines():
-            lower_line = line.lower()
-            if (
-                line.startswith("[TICKET:")
-                and target_cat in lower_line
-                and ("status: open" in lower_line or "status: in progress" in lower_line)
-            ):
-                is_duplicate = True
-                lookup_result = (
-                    f"[DUPLICATE] Active {state['category']} ticket already exists for {emp_id}:\n"
-                    f"{line}\nNo new ticket created."
-                )
-                break
+        duplicate_line = _find_duplicate_ticket_line(lookup_result, state["category"])
+        if duplicate_line:
+            is_duplicate = True
+            lookup_result = (
+                f"[DUPLICATE] Active {state['category']} ticket already exists "
+                f"for {emp_id}:\n{duplicate_line}\nNo new ticket created."
+            )
 
     return {
         "duplicate_found": is_duplicate,
@@ -197,7 +222,6 @@ def search_ticket_node(state: AgentState) -> dict:
     }
 
 
-# Node 4: call the create-ticket tool and append its result to tool_output.
 def create_ticket_node(state: AgentState) -> dict:
     """Create a new ticket and combine its output with the lookup result."""
     try:
@@ -213,21 +237,24 @@ def create_ticket_node(state: AgentState) -> dict:
     except Exception as exc:
         graph_logger.error("Ticket creation tool failed: %s: %s", type(exc).__name__, exc)
         graph_logger.debug("Ticket creation tool failure details", exc_info=True)
-        creation_result = f"[ERROR] Ticket creation tool failed: {type(exc).__name__}: {exc}"
+        creation_result = (
+            f"[ERROR] Ticket creation tool failed: {type(exc).__name__}: {exc}"
+        )
+
     combined_output = f"{state.get('tool_output', '')}\n{creation_result}".strip()
     return {"tool_output": combined_output}
 
 
-# Node 5: produce the final assistant reply and add responder token counts.
 def respond_node(state: AgentState, base_llm: Any) -> dict:
-    """Generate the final assistant reply grounded in tool output."""
+    """Generate the final assistant reply and add responder token counts."""
     if state.get("intent") == "clarify" and state.get("missing_info_prompt"):
         return {"messages": [AIMessage(content=state["missing_info_prompt"])]}
 
     context_msg = SystemMessage(
         content=(
             f"{RESPONDER_PROMPT}\n\n"
-            f"--- RETRIEVED TOOL OUTPUT ---\n{state.get('tool_output', 'No tool executed.')}"
+            f"--- RETRIEVED TOOL OUTPUT ---\n"
+            f"{state.get('tool_output', 'No tool executed.')}"
         )
     )
     llm_logger.debug("Responder LLM call with %d message(s)", len(state["messages"]))
@@ -240,32 +267,34 @@ def respond_node(state: AgentState, base_llm: Any) -> dict:
             "messages": [
                 AIMessage(
                     content=(
-                        f"[ERROR] AI response service failed: {type(exc).__name__}: {exc}. "
-                        "Please try again."
+                        f"[ERROR] AI response service failed: "
+                        f"{type(exc).__name__}: {exc}. Please try again."
                     )
                 )
             ]
         }
 
     input_tokens, output_tokens = extract_token_usage(reply)
+    total_input = int(state.get("input_tokens", 0) or 0) + input_tokens
+    total_output = int(state.get("output_tokens", 0) or 0) + output_tokens
     llm_logger.info(
         "Responder LLM reply tokens=%d/%d total=%d/%d",
         input_tokens,
         output_tokens,
-        int(state.get("input_tokens", 0) or 0) + input_tokens,
-        int(state.get("output_tokens", 0) or 0) + output_tokens,
+        total_input,
+        total_output,
     )
     return {
         "messages": [reply],
-        "input_tokens": int(state.get("input_tokens", 0) or 0) + input_tokens,
-        "output_tokens": int(state.get("output_tokens", 0) or 0) + output_tokens,
+        "input_tokens": total_input,
+        "output_tokens": total_output,
     }
 
 
-# Conditional edge: choose the next node based on the router's intent.
 def route_after_router(
     state: AgentState,
 ) -> Literal["knowledge_node", "search_ticket_node", "respond_node"]:
+    """Choose the next node based on the router's intent."""
     intent = state.get("intent")
     if intent == "knowledge":
         graph_logger.debug("Route intent=%s -> knowledge_node", intent)
@@ -277,10 +306,10 @@ def route_after_router(
     return "respond_node"
 
 
-# Conditional edge: create a ticket only when intent is create and no duplicate exists.
 def route_after_ticket_search(
     state: AgentState,
 ) -> Literal["create_ticket_node", "respond_node"]:
+    """Create a ticket only when intent is create and no duplicate exists."""
     if state.get("intent") == "create" and not state.get("duplicate_found"):
         graph_logger.debug("Route after ticket search -> create_ticket_node")
         return "create_ticket_node"

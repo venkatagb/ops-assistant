@@ -1,3 +1,9 @@
+"""Build the LangGraph workflow that connects all agent nodes.
+
+The graph is a fixed pipeline: router -> tool node -> responder.
+Conditional edges choose which tool node runs for each user message.
+"""
+
 from __future__ import annotations
 
 from functools import partial
@@ -22,8 +28,8 @@ from schema import AgentState, RouteDecision
 logger = get_logger("graph")
 
 
-# Create the responder LLM and the structured-output router LLM from config.
 def _build_llms(config: AppConfig, model_name: str | None = None):
+    """Create the responder LLM and the structured-output router LLM."""
     model = model_name or config.model.name
     logger.debug(
         "Building LLMs model=%s temperature=%s router_temperature=%s max_tokens=%s",
@@ -40,14 +46,13 @@ def _build_llms(config: AppConfig, model_name: str | None = None):
     return base_llm, router_llm
 
 
-# Assemble all nodes/edges and compile the graph with in-memory chat checkpoints.
 def build_agent(config: AppConfig | None = None, model_name: str | None = None):
-    """Build and compile the explicit LangGraph workflow."""
+    """Create, connect, and compile the workflow graph."""
     config = config or load_config()
     logger.info("Building agent graph with model=%s", model_name or config.model.name)
     base_llm, router_llm = _build_llms(config, model_name=model_name)
 
-    # Register every workflow node; partial() binds each node's LLM dependency.
+    # Register every node. partial() attaches each LLM to its node function.
     builder = StateGraph(AgentState)
     builder.add_node("conditional_router", partial(conditional_router, router_llm=router_llm))
     builder.add_node("knowledge_node", knowledge_node)
@@ -55,7 +60,7 @@ def build_agent(config: AppConfig | None = None, model_name: str | None = None):
     builder.add_node("create_ticket_node", create_ticket_node)
     builder.add_node("respond_node", partial(respond_node, base_llm=base_llm))
 
-    # Connect nodes: START -> router -> tool paths -> responder -> END.
+    # START -> router -> (knowledge / ticket lookup / respond) -> responder -> END
     builder.add_edge(START, "conditional_router")
     builder.add_conditional_edges(
         "conditional_router",
@@ -78,7 +83,7 @@ def build_agent(config: AppConfig | None = None, model_name: str | None = None):
     builder.add_edge("create_ticket_node", "respond_node")
     builder.add_edge("respond_node", END)
 
-    # MemorySaver keeps per-thread conversation state between Streamlit turns.
-    compiled = builder.compile(checkpointer=MemorySaver())
+    # MemorySaver keeps conversation history for each thread_id between turns.
+    compiled_graph = builder.compile(checkpointer=MemorySaver())
     logger.info("Agent graph compiled successfully")
-    return compiled
+    return compiled_graph

@@ -1,3 +1,9 @@
+"""Data shapes used by the agent and the Streamlit user interface.
+
+A "schema" simply describes what fields a piece of data should have.
+Keeping these definitions in one file makes the rest of the code easier to follow.
+"""
+
 from __future__ import annotations
 
 import uuid
@@ -8,9 +14,12 @@ from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
 
-# --- Agent structured-output and graph state schemas ---
-# Structured router output: intent plus extracted ticket/employee fields.
 class RouteDecision(BaseModel):
+    """What the router LLM must return for every user message.
+
+    The LLM fills in these fields so the rest of the app knows what the user wants.
+    """
+
     intent: Literal["knowledge", "lookup", "create", "clarify"] = Field(
         description=(
             "'knowledge' for how-to/troubleshooting questions; "
@@ -28,7 +37,8 @@ class RouteDecision(BaseModel):
         description="Specific ticket ID if mentioned (e.g., INC-2001).",
     )
     category: Optional[Literal["VPN", "Hardware", "Identity", "Software", "Other"]] = Field(
-        default=None, description="IT issue category."
+        default=None,
+        description="IT issue category.",
     )
     title: Optional[str] = Field(
         default=None,
@@ -39,7 +49,8 @@ class RouteDecision(BaseModel):
         description="Detailed issue description (at least 8 characters) if creating a ticket.",
     )
     priority: Literal["Low", "Medium", "High"] = Field(
-        default="Medium", description="Ticket priority."
+        default="Medium",
+        description="Ticket priority.",
     )
     missing_info_prompt: Optional[str] = Field(
         default=None,
@@ -50,8 +61,12 @@ class RouteDecision(BaseModel):
     )
 
 
-# Graph state shared by all nodes for the current conversation turn.
 class AgentState(TypedDict):
+    """Shared memory passed between LangGraph nodes during one turn.
+
+    Each node reads what it needs from this dictionary and returns updates to it.
+    """
+
     messages: Annotated[list[BaseMessage], add_messages]
     intent: str
     employee_id: Optional[str]
@@ -67,9 +82,12 @@ class AgentState(TypedDict):
     output_tokens: int
 
 
-# --- Streamlit session memory schemas ---
-# One displayed chat message, including per-query token/cost stats for assistant replies.
 class ChatMessage(BaseModel):
+    """One message shown in the Streamlit chat window.
+
+    Assistant messages also store the token counters and estimated cost for that query.
+    """
+
     role: Literal["user", "assistant"]
     content: str
     input_tokens: int = 0
@@ -77,8 +95,9 @@ class ChatMessage(BaseModel):
     estimated_cost_usd: float = 0.0
 
 
-# Editable values used to pre-fill the Streamlit ticket creation form.
 class TicketDraft(BaseModel):
+    """Values used to pre-fill the Streamlit ticket creation form."""
+
     employee_id: str = ""
     category: str = "VPN"
     title: str = ""
@@ -86,8 +105,9 @@ class TicketDraft(BaseModel):
     priority: str = "Medium"
 
 
-# Per-browser-session UI state: messages, logs, thread ID, and ticket form state.
 class SessionMemory(BaseModel):
+    """Everything the Streamlit UI remembers for one browser session."""
+
     thread_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     ui_messages: list[ChatMessage] = Field(default_factory=list)
     tool_logs: list[str] = Field(default_factory=list)
