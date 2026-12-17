@@ -1,0 +1,16 @@
+[
+  {
+    "employee_id": "EMP1024",
+    "name": "Ananya Rao",
+    "department": "Engineering",
+    "location": "Hyderabad",
+    "device": "MacBook Pro 14"
+  },
+  {
+    "employee_id": "EMP1048",
+    "name": "Rohan Kulkarni",
+    "department": "Finance",
+    "location": "Bengaluru",
+    "device": "ThinkPad T14"
+  }
+]

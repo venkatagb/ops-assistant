@@ -1,0 +1,1052 @@
+[
+    {
+        "id": "KB001001",
+        "title": "Laptop will not power on",
+        "category": "Hardware",
+        "tags": [
+            "laptop",
+            "power",
+            "battery",
+            "startup"
+        ],
+        "summary": "The laptop shows no sign of life, or it shuts down again before the operating system finishes loading.",
+        "steps": [
+            "Connect the laptop to its original power adapter and confirm the charging light or battery icon responds. Leave it charging for at least 15 minutes before trying again.",
+            "Disconnect all external devices — docks, USB drives, monitors, and headphones — then hold the power button for 15 seconds. Reconnect power and press the power button once.",
+            "Test the outlet and adapter with another compatible device. Inspect the cable and connector for cuts, bent pins, or a loose fit, and replace the adapter if it is damaged.",
+            "If the laptop has a removable battery, turn it off, unplug power, remove the battery for 30 seconds, reinstall it, and try again. Do not remove an internal battery.",
+            "Listen and look for signs of power: fan noise, keyboard backlight, caps-lock light, or a display image. If you hear activity but see no image, try an external monitor and open KB001002.",
+            "Stop troubleshooting and contact the service desk if there are no lights after a hard reset, the case feels unusually hot, the battery is swollen, or you notice a burning smell or liquid damage."
+        ],
+        "escalate": "No power after a hard reset, a swollen battery, liquid damage, or any burning smell is a hardware safety issue. Do not open the laptop; contact the service desk immediately."
+    },
+    {
+        "id": "KB001002",
+        "title": "External monitor not detected",
+        "category": "Hardware",
+        "tags": [
+            "monitor",
+            "display",
+            "dock",
+            "hdmi"
+        ],
+        "summary": "A second monitor stays blank, shows “No signal,” or does not appear in display settings.",
+        "steps": [
+            "Confirm the monitor is powered on and set to the correct input — HDMI, DisplayPort, USB-C, or VGA.",
+            "Reseat both ends of the video cable and try a different cable or port on the laptop or dock.",
+            "On Windows press Win+P and choose Extend. On macOS open System Settings > Displays and click Detect Displays or Arrange.",
+            "Disconnect the dock or adapter and connect the monitor directly to the laptop to isolate the dock.",
+            "Restart the laptop with the monitor connected, then install any pending display or dock firmware updates from Software Center.",
+            "Test the monitor and cable on another computer. If they work there, contact the service desk with the monitor model, connection type, and any error shown."
+        ],
+        "escalate": "If the monitor works on another computer but not yours after a direct connection, include the laptop model, dock model, and cable type in your ticket."
+    },
+    {
+        "id": "KB001003",
+        "title": "Docking station not charging laptop",
+        "category": "Hardware",
+        "tags": [
+            "dock",
+            "usb-c",
+            "charging",
+            "thunderbolt"
+        ],
+        "summary": "The dock connects monitors and peripherals, but the laptop battery does not charge or Windows reports a slow charger.",
+        "steps": [
+            "Use the power adapter that came with the dock. A laptop charger or lower-wattage USB-C charger may not supply enough power.",
+            "Unplug the dock power, wait 10 seconds, reconnect it, then reconnect the laptop.",
+            "Disconnect and reconnect the USB-C or Thunderbolt cable at both ends. Try the other Thunderbolt or USB-C port on the laptop if one is available.",
+            "Remove the laptop from the dock and charge it directly with its own adapter to confirm the laptop and charger are working.",
+            "Check for dock firmware and Thunderbolt or USB-C driver updates in Software Center or the manufacturer’s utility.",
+            "If the dock still does not charge, note the dock model, adapter wattage, and laptop model, then contact the service desk."
+        ],
+        "escalate": "If the laptop charges directly but not through the dock, the dock, cable, or power adapter may need replacement."
+    },
+    {
+        "id": "KB001004",
+        "title": "USB device not recognized",
+        "category": "Hardware",
+        "tags": [
+            "usb",
+            "peripheral",
+            "driver",
+            "device manager"
+        ],
+        "summary": "A flash drive, headset, keyboard, or other USB device is not detected or shows a “USB device not recognized” message.",
+        "steps": [
+            "Unplug the device, wait five seconds, and reconnect it firmly to a different USB port — preferably one directly on the laptop.",
+            "Remove any unpowered USB hub or adapter and test the device directly. Try a different cable if the device uses one.",
+            "Open Device Manager on Windows or System Information on macOS and check for a device with a warning icon. Uninstall it and restart the computer.",
+            "For storage devices, open Disk Management on Windows or Disk Utility on macOS to see whether the drive appears but needs mounting or a drive letter.",
+            "Test the device on another computer. If it works there, the issue is with your computer or port; if not, the device may be faulty.",
+            "Contact the service desk with the device type, model, and any error message. Do not force a damaged connector into the port."
+        ],
+        "escalate": "If the port is physically damaged, feels loose, or sparks, stop using it and report it immediately."
+    },
+    {
+        "id": "KB001005",
+        "title": "Laptop overheating or fan noise",
+        "category": "Hardware",
+        "tags": [
+            "overheating",
+            "fan",
+            "temperature",
+            "performance"
+        ],
+        "summary": "The laptop becomes hot, the fan runs constantly, or performance drops during normal work.",
+        "steps": [
+            "Close video calls, games, and other high-demand apps, then check Task Manager or Activity Monitor for processes using unusually high CPU.",
+            "Place the laptop on a hard, flat surface and make sure the vents and fan openings are not blocked by a cushion, sleeve, or papers.",
+            "Use compressed air in short bursts to clear dust from the vents only if your team permits it. Do not open the chassis or use a vacuum.",
+            "Install pending operating system and firmware updates, then restart the laptop.",
+            "Disconnect unnecessary peripherals and confirm the correct power adapter is connected.",
+            "If the laptop is too hot to touch, smells like burning, has a swollen battery, or shuts down repeatedly, stop using it and contact the service desk."
+        ],
+        "escalate": "Any burning smell, swelling, or repeated thermal shutdown is a safety issue. Unplug the laptop and escalate immediately."
+    },
+    {
+        "id": "KB001006",
+        "title": "Laptop battery draining quickly",
+        "category": "Hardware",
+        "tags": [
+            "battery",
+            "power",
+            "charging",
+            "performance"
+        ],
+        "summary": "The battery drains much faster than usual, or the laptop shuts down before the battery reaches 0%.",
+        "steps": [
+            "Open battery health settings — Windows Settings > System > Power & battery, or macOS System Settings > Battery. Note the battery condition or health percentage.",
+            "Review the battery usage list and close or uninstall apps that are using significant power in the background.",
+            "Lower screen brightness, turn off keyboard backlighting, and disconnect unused USB devices.",
+            "Set a balanced power mode and confirm the laptop is not set to stay awake or run high-performance mode unnecessarily.",
+            "Install operating system and firmware updates, then restart and observe the drain for a full workday.",
+            "If health is poor, the battery drains while plugged in, or the case is swelling, contact the service desk with the battery report or health reading."
+        ],
+        "escalate": "A swollen battery or one that drains from full to empty in under an hour may need replacement. Do not continue using a swollen battery."
+    },
+    {
+        "id": "KB001007",
+        "title": "Webcam not working",
+        "category": "Hardware",
+        "tags": [
+            "webcam",
+            "camera",
+            "teams",
+            "zoom"
+        ],
+        "summary": "The built-in or USB webcam shows a black screen, is not found, or works in one app but not another.",
+        "steps": [
+            "Close Teams, Zoom, and any other app that may be using the camera, then reopen only the app you need.",
+            "Check camera permissions: Windows Settings > Privacy & security > Camera, or macOS System Settings > Privacy & Security > Camera. Enable access for the app.",
+            "Test the camera in the built-in Camera app on Windows or Photo Booth or FaceTime on macOS.",
+            "For an external camera, reconnect it directly to the laptop and try another USB port. Remove hubs and extension cables.",
+            "Restart the computer and install any pending camera or display driver updates from Software Center.",
+            "If the camera still fails, contact the service desk with the app name, laptop model, and the exact error message."
+        ],
+        "escalate": "A built-in camera that is missing from Device Manager or System Information after a restart may be a hardware or cable issue."
+    },
+    {
+        "id": "KB001008",
+        "title": "Application crashes on launch",
+        "category": "Software",
+        "tags": [
+            "application",
+            "crash",
+            "freeze",
+            "error"
+        ],
+        "summary": "An approved application closes unexpectedly at launch or freezes before the sign-in screen appears.",
+        "steps": [
+            "Save your work, close the app, and restart the computer to clear temporary conflicts.",
+            "Check for updates in Software Center or the app’s Help > Check for Updates menu.",
+            "Clear the app’s cache or temporary files if the app provides that option. Do not delete company data folders.",
+            "Launch the app as administrator on Windows only if your team allows it, or try a new user profile to rule out a profile issue.",
+            "Note the exact error message, the time it happened, and whether the app works on another computer or over the web.",
+            "Contact the service desk with the app name, version, error text, and a screenshot. Do not repeatedly reinstall without guidance."
+        ],
+        "escalate": "If the app crashes for multiple users or after an update, report it as a possible widespread issue."
+    },
+    {
+        "id": "KB001009",
+        "title": "Windows Update stuck",
+        "category": "Software",
+        "tags": [
+            "windows",
+            "update",
+            "patch",
+            "restart"
+        ],
+        "summary": "Windows Update stays at the same percentage, fails with an error, or keeps offering the same update.",
+        "steps": [
+            "Confirm the computer is connected to power and the internet, then leave the update running for at least 30 minutes.",
+            "Restart the computer and return to Settings > Windows Update. Do not force shutdown while the update is installing.",
+            "Check that the system drive has at least 15–20 GB free. Empty Downloads and the Recycle Bin if needed.",
+            "Run Settings > System > Troubleshoot > Other troubleshooters > Windows Update.",
+            "Pause updates for one week, restart, then resume updates to refresh the update queue.",
+            "If the same update fails twice, contact the service desk with the error code and the update name."
+        ],
+        "escalate": "Never use third-party update fixer tools or delete the Windows Update folder yourself. The service desk can reset update components safely."
+    },
+    {
+        "id": "KB001010",
+        "title": "macOS update fails",
+        "category": "Software",
+        "tags": [
+            "macos",
+            "update",
+            "storage",
+            "apple"
+        ],
+        "summary": "A macOS update will not download, fails to install, or reports that there is not enough space.",
+        "steps": [
+            "Connect the Mac to power and a reliable internet connection, then save and close your work.",
+            "Free at least 20 GB of storage: empty Trash, remove old downloads, and move large files to OneDrive or a shared drive.",
+            "Restart the Mac and try Software Update again from System Settings > General > Software Update.",
+            "Confirm the date, time, and time zone are set automatically.",
+            "If the update still fails, start in safe mode and retry, or check with the service desk before using Recovery mode.",
+            "Report the exact macOS version, Mac model, and error message if the update remains stuck."
+        ],
+        "escalate": "Do not erase the Mac or reinstall macOS to fix an update unless the service desk has confirmed your data is backed up."
+    },
+    {
+        "id": "KB001011",
+        "title": "“App is damaged” warning on macOS",
+        "category": "Software",
+        "tags": [
+            "macos",
+            "gatekeeper",
+            "app",
+            "security"
+        ],
+        "summary": "macOS says an app “is damaged and can’t be opened” or cannot be verified after installation.",
+        "steps": [
+            "Close the warning and confirm the app came from Software Center, Company Portal, or another approved source.",
+            "Delete the app from Applications, empty Trash, and reinstall it from the approved source.",
+            "Check that the Mac’s date, time, and time zone are correct, then restart and try again.",
+            "If the app was downloaded from the internet, do not bypass Gatekeeper or remove quarantine flags. Ask the service desk for the approved installer.",
+            "Contact the service desk with the app name, version, and the full warning text."
+        ],
+        "escalate": "A tampered or unsigned app can be a security risk. Never disable Gatekeeper or run an unknown installer to get around this message."
+    },
+    {
+        "id": "KB001012",
+        "title": "Browser running slowly",
+        "category": "Software",
+        "tags": [
+            "browser",
+            "performance",
+            "tabs",
+            "extensions"
+        ],
+        "summary": "Pages load slowly, the browser freezes, or typing lags even when other apps are working normally.",
+        "steps": [
+            "Close unused tabs and windows, especially video, chat, and dashboard tabs that keep updating.",
+            "Disable or remove extensions you do not recognize, then restart the browser.",
+            "Clear cached images and files using KB001013, keeping passwords if prompted.",
+            "Update the browser to the latest version and restart it.",
+            "Turn off hardware acceleration in the browser settings if video or scrolling is choppy, then test again.",
+            "If only one site is slow, try another browser and report the URL to the service desk. If every site is slow, test your network connection."
+        ],
+        "escalate": "If the browser is slow on every network and in a new profile, include the browser version and any error in your ticket."
+    },
+    {
+        "id": "KB001013",
+        "title": "Clear browser cache and cookies",
+        "category": "Software",
+        "tags": [
+            "browser",
+            "cache",
+            "cookies",
+            "sign-in"
+        ],
+        "summary": "Clear temporary browser data to fix stale pages, sign-in loops, and loading errors.",
+        "steps": [
+            "Save any open work and note websites where you are currently signed in.",
+            "In Chrome or Edge, open Settings > Privacy and security > Delete browsing data.",
+            "Choose Cached images and files, plus Cookies and other site data if sign-in issues continue. Select All time, then delete.",
+            "In Safari, choose Settings > Privacy > Manage Website Data > Remove All, or use the developer options if enabled by IT.",
+            "Close and reopen the browser, then sign in again to company sites and allow any password manager prompts.",
+            "If a site still fails, try a private window to confirm whether the cache was the cause."
+        ],
+        "escalate": "Clearing cookies signs you out of websites. If you are unsure, clear cached images only and contact the service desk before removing cookies."
+    },
+    {
+        "id": "KB001014",
+        "title": "Microsoft 365 activation error",
+        "category": "Software",
+        "tags": [
+            "microsoft 365",
+            "office",
+            "activation",
+            "license"
+        ],
+        "summary": "Microsoft 365 apps show “Product Deactivated,” “Unlicensed Product,” or ask you to activate repeatedly.",
+        "steps": [
+            "Confirm you are signed in with your work account, not a personal Microsoft account.",
+            "Sign out of all Microsoft 365 apps, restart the computer, and sign back in.",
+            "Check that the internet connection is working and the system date and time are correct.",
+            "Open any Office app and go to File > Account on Windows, or the app menu > About on Mac, to view the license status.",
+            "Install pending Office updates from Software Center or Microsoft AutoUpdate.",
+            "Contact the service desk with your work email, the exact license message, and a screenshot. Do not purchase a personal subscription."
+        ],
+        "escalate": "If your license shows as expired or unassigned, the service desk may need to correct your Microsoft 365 license assignment."
+    },
+    {
+        "id": "KB001015",
+        "title": "Install software without admin rights",
+        "category": "Software",
+        "tags": [
+            "software",
+            "install",
+            "admin",
+            "approval"
+        ],
+        "summary": "You need an application that is not already installed, but you do not have administrator rights.",
+        "steps": [
+            "Open Software Center on Windows or Company Portal on macOS and search for the approved app.",
+            "If the app is listed, click Install and wait for the status to change to Installed.",
+            "If it is not listed, submit a software request through the service catalog with the app name, version, and business reason.",
+            "Ask your manager to approve the request if approval is required.",
+            "Do not download installers from unknown websites or attempt to bypass administrator restrictions.",
+            "Contact the service desk if an approved install fails, including the app name and error message."
+        ],
+        "escalate": "Software that is not approved may be blocked for security or licensing reasons. The service desk can explain the status of your request."
+    },
+    {
+        "id": "KB001016",
+        "title": "VPN will not connect",
+        "category": "VPN",
+        "tags": [
+            "vpn",
+            "connection",
+            "mfa",
+            "remote access"
+        ],
+        "summary": "The VPN client fails to connect, times out, or rejects your sign-in.",
+        "steps": [
+            "Confirm your internet connection works by opening a public website without the VPN.",
+            "Open the approved VPN client and check that you selected the correct company profile or server.",
+            "Sign out and back in with your work username and current password, and complete the MFA prompt when it appears.",
+            "Restart the VPN client, then restart the computer if the client is stuck at “Connecting.”",
+            "Try a different network — home Wi-Fi, a mobile hotspot, or a wired connection — to rule out a local network block.",
+            "Check the company status page or service desk announcements for a VPN outage.",
+            "If it still fails, reinstall the VPN profile from Software Center and send the exact error code to the service desk."
+        ],
+        "escalate": "If multiple people cannot connect, report it as a possible outage rather than reinstalling repeatedly."
+    },
+    {
+        "id": "KB001017",
+        "title": "VPN connected but no internet",
+        "category": "VPN",
+        "tags": [
+            "vpn",
+            "internet",
+            "browser",
+            "proxy"
+        ],
+        "summary": "The VPN shows connected, but websites will not load or the browser reports no internet.",
+        "steps": [
+            "Confirm the VPN status says Connected and note whether only internal sites or all sites fail.",
+            "Disconnect the VPN and test a public website. If it works, reconnect and test again.",
+            "Close and reopen the browser, then try a private window to rule out a cached error.",
+            "Check whether a proxy or security agent is enabled in the browser or system settings. Do not change corporate proxy settings without guidance.",
+            "Restart the VPN client and the computer, then reconnect.",
+            "Send the service desk your VPN client version, the sites that fail, and whether internal sites work."
+        ],
+        "escalate": "If internal sites work but public sites do not, the VPN routing or split-tunnel configuration may need adjustment."
+    },
+    {
+        "id": "KB001018",
+        "title": "VPN keeps disconnecting",
+        "category": "VPN",
+        "tags": [
+            "vpn",
+            "disconnect",
+            "wifi",
+            "stability"
+        ],
+        "summary": "The VPN connects but drops repeatedly, especially during calls or after a period of inactivity.",
+        "steps": [
+            "Use a stable wired connection if possible, or move closer to the Wi-Fi router and avoid guest or public networks.",
+            "Turn off Wi-Fi power saving on the laptop, or connect the laptop to power.",
+            "Restart the VPN client and reconnect. Check whether another device or session is already using your account.",
+            "Update the VPN client from Software Center and restart the computer.",
+            "Remove and re-add the VPN profile using the approved setup instructions.",
+            "Record the disconnect times and error codes, then contact the service desk if the drops continue."
+        ],
+        "escalate": "Frequent disconnects on multiple networks may point to a client, profile, or account session limit issue."
+    },
+    {
+        "id": "KB001019",
+        "title": "MFA prompt not appearing for VPN",
+        "category": "VPN",
+        "tags": [
+            "vpn",
+            "mfa",
+            "authenticator",
+            "sign-in"
+        ],
+        "summary": "The VPN asks for a code or approval, but no notification arrives on your phone.",
+        "steps": [
+            "Open the authenticator app and confirm notifications are allowed and the app is signed in to your work account.",
+            "Check that your phone has internet access and that the app’s time or code is refreshing.",
+            "Use the “I can’t approve” or “Use a verification code” option to enter the current code manually.",
+            "Sign out of the VPN client, wait 30 seconds, and sign in again to trigger a fresh prompt.",
+            "Try another registered MFA method, such as a phone call or hardware key, if one is available.",
+            "If no method works, contact the service desk for identity verification and MFA re-registration. Do not approve a prompt you did not initiate."
+        ],
+        "escalate": "Repeated unexpected MFA prompts can mean someone else is trying to sign in. Deny them and report the activity immediately."
+    },
+    {
+        "id": "KB001020",
+        "title": "VPN connection is slow",
+        "category": "VPN",
+        "tags": [
+            "vpn",
+            "slow",
+            "bandwidth",
+            "speed test"
+        ],
+        "summary": "The VPN connects successfully, but file access, video calls, or websites are much slower than usual.",
+        "steps": [
+            "Run a speed test with the VPN disconnected, then repeat it with the VPN connected and compare the results.",
+            "Switch to a wired connection or a stronger Wi-Fi signal, and close large downloads or streaming apps.",
+            "Disconnect and reconnect the VPN so it can select a closer server or gateway.",
+            "Update the VPN client and restart the computer.",
+            "Avoid using the VPN for high-bandwidth personal streaming when company policy allows split tunneling.",
+            "Send the service desk both speed-test results, your location, and the time of day the slowdown occurs."
+        ],
+        "escalate": "Slow speeds for many users at the same location may be a gateway capacity or ISP issue, not a problem with your laptop."
+    },
+    {
+        "id": "KB001021",
+        "title": "VPN certificate expired error",
+        "category": "VPN",
+        "tags": [
+            "vpn",
+            "certificate",
+            "security",
+            "profile"
+        ],
+        "summary": "The VPN client reports an expired, invalid, or untrusted certificate and will not connect.",
+        "steps": [
+            "Check that the computer’s date, time, and time zone are set automatically and are correct.",
+            "Disconnect the VPN, close the client completely, and reopen it.",
+            "Restart the computer and try connecting again. The client may renew the certificate automatically.",
+            "Reinstall the VPN profile or certificate package from Software Center using the current setup instructions.",
+            "Do not click through certificate warnings or install a certificate from an email attachment.",
+            "Contact the service desk with a screenshot of the certificate error and the VPN server name."
+        ],
+        "escalate": "Certificate warnings can indicate interception or an outdated profile. Never bypass them; report them to security or the service desk."
+    },
+    {
+        "id": "KB001022",
+        "title": "Cannot reach an internal site over VPN",
+        "category": "VPN",
+        "tags": [
+            "vpn",
+            "intranet",
+            "dns",
+            "access"
+        ],
+        "summary": "The VPN is connected, but an intranet site, file share, or internal application will not open.",
+        "steps": [
+            "Confirm the VPN is connected and test a known internal page, such as the company intranet home page.",
+            "Use the full internal hostname rather than an old bookmark or IP address.",
+            "Close the browser tab and reopen it, or try a private window.",
+            "Disconnect and reconnect the VPN, then test the site again.",
+            "Check whether you have access to the resource by reviewing the request or asking a teammate.",
+            "Send the service desk the exact URL, error message, VPN client version, and whether other internal sites work."
+        ],
+        "escalate": "If a whole team cannot reach the same internal site, report a possible service outage rather than a single-device issue."
+    },
+    {
+        "id": "KB001023",
+        "title": "Keyboard not typing",
+        "category": "Keyboard & Mouse",
+        "tags": [
+            "keyboard",
+            "typing",
+            "usb",
+            "bluetooth"
+        ],
+        "summary": "The keyboard does not respond, types the wrong characters, or only some keys work.",
+        "steps": [
+            "Disconnect and reconnect the keyboard, or replace the batteries and turn it off and on for a wireless model.",
+            "Try a different USB port or Bluetooth connection, and remove any hub or extension cable.",
+            "Open the on-screen keyboard to confirm the computer is accepting input.",
+            "Check whether Sticky Keys, Filter Keys, or a different keyboard layout is enabled in accessibility settings.",
+            "Restart the computer and install any pending keyboard or chipset updates.",
+            "Test another keyboard on the computer, and test this keyboard on another device, then contact the service desk with the results."
+        ],
+        "escalate": "If a laptop keyboard fails after liquid exposure or physical damage, stop using it and report the damage."
+    },
+    {
+        "id": "KB001024",
+        "title": "Wireless mouse not working",
+        "category": "Keyboard & Mouse",
+        "tags": [
+            "mouse",
+            "wireless",
+            "bluetooth",
+            "usb receiver"
+        ],
+        "summary": "The mouse pointer does not move, clicks do not register, or the mouse keeps disconnecting.",
+        "steps": [
+            "Replace the batteries or charge the mouse, and confirm the power switch is on.",
+            "For a USB receiver, move it to a port directly on the laptop and remove other USB 3.0 devices that may cause interference.",
+            "For Bluetooth, turn Bluetooth off and on, then remove and re-pair the mouse.",
+            "Test the mouse on a different surface and clean the sensor area with a dry, soft cloth.",
+            "Restart the computer and check pointer settings, or install the manufacturer’s mouse utility if approved.",
+            "Try another mouse on your computer and your mouse on another computer to identify whether the device or computer is at fault."
+        ],
+        "escalate": "If the receiver or mouse is physically damaged, request a replacement through the service desk."
+    },
+    {
+        "id": "KB001025",
+        "title": "Keyboard shortcuts not working",
+        "category": "Keyboard & Mouse",
+        "tags": [
+            "keyboard",
+            "shortcuts",
+            "function keys",
+            "layout"
+        ],
+        "summary": "Common shortcuts such as Ctrl+C or Command+C stop working, or function keys behave differently.",
+        "steps": [
+            "Confirm the correct keyboard layout and language are selected in system settings.",
+            "Check whether Fn Lock, Game Mode, or a keyboard-specific function lock is enabled.",
+            "Test the shortcut in a different app to see whether the issue is app-specific.",
+            "Turn off Sticky Keys and Filter Keys if they were enabled accidentally.",
+            "Restart the computer, then test with an external keyboard if one is available.",
+            "If shortcuts still fail, contact the service desk with the app name, the shortcut, and what happens instead."
+        ],
+        "escalate": "If only one key or one row of keys fails on a laptop, the keyboard may need hardware service."
+    },
+    {
+        "id": "KB001026",
+        "title": "Mouse cursor jumps or lags",
+        "category": "Keyboard & Mouse",
+        "tags": [
+            "mouse",
+            "cursor",
+            "wireless",
+            "pointer"
+        ],
+        "summary": "The pointer jumps across the screen, stutters, or lags behind your movement.",
+        "steps": [
+            "Use a mouse pad or a clean, flat surface. Dust and glossy desks can confuse the sensor.",
+            "Replace batteries or charge the mouse, and reduce the distance to the receiver.",
+            "Move the USB receiver away from USB 3.0 hubs, external drives, and metal surfaces.",
+            "Turn off Bluetooth on nearby devices temporarily to check for interference, then re-pair the mouse if needed.",
+            "Adjust pointer speed and disable Enhance pointer precision if it causes inconsistent movement.",
+            "Update or reinstall the mouse driver, then test the mouse on another computer."
+        ],
+        "escalate": "If the cursor jumps even when the mouse is still, a faulty sensor or wireless interference may require a replacement."
+    },
+    {
+        "id": "KB001027",
+        "title": "Pair a Bluetooth keyboard or mouse",
+        "category": "Keyboard & Mouse",
+        "tags": [
+            "bluetooth",
+            "keyboard",
+            "mouse",
+            "pairing"
+        ],
+        "summary": "Connect a Bluetooth keyboard or mouse to a laptop or desktop for the first time.",
+        "steps": [
+            "Charge the device or install fresh batteries, then turn it on and put it in pairing mode using the manufacturer’s button or switch.",
+            "On Windows, open Settings > Bluetooth & devices > Add device > Bluetooth. On macOS, open System Settings > Bluetooth.",
+            "Select the keyboard or mouse from the list and follow any on-screen pairing code.",
+            "If the device does not appear, remove any old pairing for it, restart Bluetooth, and try again.",
+            "Test typing or pointer movement, and set the device as the default if prompted.",
+            "If pairing still fails, install the manufacturer’s approved utility or contact the service desk with the device model."
+        ],
+        "escalate": "Some Bluetooth devices require a USB receiver or vendor driver. Check the approved accessories list before troubleshooting further."
+    },
+    {
+        "id": "KB001028",
+        "title": "No Wi-Fi connection",
+        "category": "Network",
+        "tags": [
+            "wifi",
+            "wireless",
+            "network",
+            "adapter"
+        ],
+        "summary": "The laptop cannot see any Wi-Fi networks, or it cannot connect to the company network.",
+        "steps": [
+            "Turn Wi-Fi off and back on, and confirm Airplane Mode is off.",
+            "Restart the laptop, then check whether other devices can see the same network.",
+            "Forget the network and reconnect, entering your work credentials again if prompted.",
+            "Move closer to the access point and avoid microwaves, thick walls, and crowded areas.",
+            "Check that the Wi-Fi adapter is enabled in network settings or Device Manager.",
+            "Connect with Ethernet or a mobile hotspot if possible, then contact the service desk with your location and the network name."
+        ],
+        "escalate": "If no wireless networks appear at all, the Wi-Fi adapter or antenna may need service."
+    },
+    {
+        "id": "KB001029",
+        "title": "Wi-Fi connected but no internet",
+        "category": "Network",
+        "tags": [
+            "wifi",
+            "internet",
+            "captive portal",
+            "network"
+        ],
+        "summary": "Wi-Fi shows connected, but pages will not load and apps report that you are offline.",
+        "steps": [
+            "Open a public website and a company site to see whether all internet access or only some services are affected.",
+            "Turn Wi-Fi off and on, then reconnect to the network.",
+            "Check whether a captive portal or sign-in page appears. Complete it if this is a guest network.",
+            "Restart the browser and try a private window to rule out a cached error.",
+            "Renew the IP address or restart the laptop, and disconnect any VPN before testing.",
+            "If other devices on the same Wi-Fi work, contact the service desk with the network name, your location, and any error."
+        ],
+        "escalate": "If everyone nearby is offline, report a possible access point or internet outage."
+    },
+    {
+        "id": "KB001030",
+        "title": "Ethernet connection not working",
+        "category": "Network",
+        "tags": [
+            "ethernet",
+            "wired",
+            "network",
+            "dock"
+        ],
+        "summary": "A wired connection is not detected, or the laptop shows no network link when connected to a wall port or dock.",
+        "steps": [
+            "Confirm the cable clicks into both the laptop or dock and the wall port. Try a different cable.",
+            "Check the link lights on the port or dock. No lights usually means no physical connection or a disabled port.",
+            "Try another wall port or network jack, and bypass any unapproved switch or adapter.",
+            "Disable and re-enable the Ethernet adapter in network settings, or restart the laptop.",
+            "If using a dock, reconnect the dock power and update its firmware.",
+            "Contact the service desk with the wall-port number, laptop or dock model, and link-light status."
+        ],
+        "escalate": "Do not move network cables between wall ports without authorization. Port changes can affect network access and security."
+    },
+    {
+        "id": "KB001031",
+        "title": "Slow internet or packet loss",
+        "category": "Network",
+        "tags": [
+            "internet",
+            "slow",
+            "latency",
+            "packet loss"
+        ],
+        "summary": "Websites buffer, file transfers crawl, or video calls freeze even though the connection appears online.",
+        "steps": [
+            "Run a speed test and note the download, upload, and latency results.",
+            "Connect with Ethernet if possible, or move closer to the Wi-Fi access point.",
+            "Close large downloads, cloud backups, streaming, and other bandwidth-heavy apps.",
+            "Disconnect the VPN and test again to see whether the VPN is the bottleneck.",
+            "Restart the laptop and, for home networks, restart your router if other devices are also slow.",
+            "Send the service desk your results, location, time, and whether colleagues nearby have the same issue."
+        ],
+        "escalate": "Packet loss, very high latency, or an outage affecting a whole team should be reported immediately with a timestamp."
+    },
+    {
+        "id": "KB001032",
+        "title": "DNS or “server not found” errors",
+        "category": "Network",
+        "tags": [
+            "dns",
+            "browser",
+            "network",
+            "vpn"
+        ],
+        "summary": "The browser shows “server not found,” “DNS address could not be found,” or similar name-resolution errors.",
+        "steps": [
+            "Check the exact error and try a different website to see whether the problem is site-specific.",
+            "Confirm the internet connection works and disconnect any VPN before testing again.",
+            "Restart the browser and try a private window.",
+            "Renew the network connection or restart the laptop to refresh DNS settings.",
+            "If only internal sites fail, reconnect the VPN and test an intranet page.",
+            "Contact the service desk with the URL, error text, and whether public sites work."
+        ],
+        "escalate": "Do not change DNS servers manually on a company device. The service desk can check whether the DNS service or VPN profile is at fault."
+    },
+    {
+        "id": "KB001033",
+        "title": "Proxy errors in the browser",
+        "category": "Network",
+        "tags": [
+            "proxy",
+            "browser",
+            "network",
+            "vpn"
+        ],
+        "summary": "The browser reports a proxy server error, authentication loop, or “ERR_PROXY_CONNECTION_FAILED.”",
+        "steps": [
+            "Note the exact error and check whether other browsers or apps can reach the internet.",
+            "Confirm the VPN is connected or disconnected as required by your team, then retry.",
+            "Open the browser’s proxy settings and make sure they are set to automatic or the approved company configuration.",
+            "Sign out of the browser profile and back in, then restart the browser.",
+            "Restart the laptop and test a private window or another browser.",
+            "Send the service desk a screenshot of the error and the browser’s proxy setting."
+        ],
+        "escalate": "Do not enter a personal or unapproved proxy server. Incorrect proxy settings can expose credentials or break access."
+    },
+    {
+        "id": "KB001034",
+        "title": "Printer shows offline",
+        "category": "Printing & Scanning",
+        "tags": [
+            "printer",
+            "offline",
+            "queue",
+            "network"
+        ],
+        "summary": "The printer is powered on but shows offline, and jobs stay in the queue.",
+        "steps": [
+            "Check the printer display for errors, paper jams, or a sleep state, and press a button to wake it.",
+            "Confirm the printer is connected to the network or USB, and check the network cable or Wi-Fi indicator.",
+            "On the computer, open Settings > Printers & scanners on Windows or System Settings > Printers & Scanners on macOS.",
+            "Clear any paused or stuck jobs, then restart the print queue or the Print Spooler service if your team allows it.",
+            "Restart the printer and the computer, then send a one-page test print.",
+            "Contact the service desk with the printer name, location, and any error on the display."
+        ],
+        "escalate": "If the printer is shared by a team and everyone sees it offline, report it as a printer or network outage."
+    },
+    {
+        "id": "KB001035",
+        "title": "Print job stuck in queue",
+        "category": "Printing & Scanning",
+        "tags": [
+            "printer",
+            "queue",
+            "print job",
+            "spooler"
+        ],
+        "summary": "A document will not print, the queue shows Printing indefinitely, or jobs are stuck behind a failed job.",
+        "steps": [
+            "Open the print queue and cancel the failed job, then cancel any jobs behind it.",
+            "Turn the printer off, wait 30 seconds, and turn it back on.",
+            "Remove paper jams or replace low supplies if the printer display indicates a problem.",
+            "Restart the Print Spooler service on Windows only if your team permits it. Otherwise restart the computer.",
+            "Print a one-page test document from another app to confirm the printer is working.",
+            "If the queue remains stuck, contact the service desk with the printer name, document type, and error."
+        ],
+        "escalate": "Do not delete the printer or reinstall drivers repeatedly. The service desk can clear the queue centrally."
+    },
+    {
+        "id": "KB001036",
+        "title": "Poor print quality",
+        "category": "Printing & Scanning",
+        "tags": [
+            "printer",
+            "quality",
+            "toner",
+            "maintenance"
+        ],
+        "summary": "Prints have streaks, faded text, smudges, or missing colors.",
+        "steps": [
+            "Check the printer’s supply levels and replace low toner or ink with the approved cartridge.",
+            "Open the printer’s maintenance menu and run the clean or alignment routine if available.",
+            "Confirm the correct paper type and quality setting are selected in the print dialog.",
+            "Remove and gently shake the toner cartridge if the instructions allow, then reinstall it.",
+            "Print the printer’s test page or a one-page document to check the result.",
+            "Contact the service desk with the printer model, a sample page if possible, and the supply status."
+        ],
+        "escalate": "Do not refill cartridges or use third-party supplies unless approved. They can damage the printer and void support."
+    },
+    {
+        "id": "KB001037",
+        "title": "Scanner not detected",
+        "category": "Printing & Scanning",
+        "tags": [
+            "scanner",
+            "scan",
+            "driver",
+            "usb"
+        ],
+        "summary": "The scanner is powered on but the computer cannot find it, or scanning software reports a connection error.",
+        "steps": [
+            "Confirm the scanner is on and connected by USB or network. Reconnect the cable or check the network indicator.",
+            "Restart the scanner and the computer, then reopen the scanning app.",
+            "Check Device Manager on Windows or Image Capture on macOS to see whether the scanner is listed.",
+            "Make sure the correct scanner is selected in the app and that no other app is using it.",
+            "Install or update the approved scanner software or driver from Software Center.",
+            "Contact the service desk with the scanner model, connection type, and error message."
+        ],
+        "escalate": "For shared scanners, check whether other users can scan before treating it as a computer issue."
+    },
+    {
+        "id": "KB001038",
+        "title": "Add a network printer",
+        "category": "Printing & Scanning",
+        "tags": [
+            "printer",
+            "setup",
+            "network",
+            "driver"
+        ],
+        "summary": "Set up a department printer on a company laptop using its network name or IP address.",
+        "steps": [
+            "Get the printer’s approved queue name or IP address from the label, intranet printer list, or a teammate.",
+            "Open Settings > Printers & scanners on Windows or System Settings > Printers & Scanners on macOS, and choose Add printer.",
+            "Select the printer if it appears automatically. Otherwise choose Add manually and enter the queue name or IP address.",
+            "Choose the recommended driver or let the system select the approved driver, then finish setup.",
+            "Print a one-page test page and set the printer as default only if appropriate.",
+            "If the printer cannot be found, contact the service desk with the queue name or IP and your location."
+        ],
+        "escalate": "Do not install a printer driver from a random website. Use the approved queue or driver from Software Center."
+    },
+    {
+        "id": "KB001039",
+        "title": "Outlook not syncing",
+        "category": "Email & Collaboration",
+        "tags": [
+            "outlook",
+            "email",
+            "sync",
+            "offline"
+        ],
+        "summary": "New email does not arrive, sent items stay in the Outbox, or Outlook shows Disconnected or Trying to connect.",
+        "steps": [
+            "Confirm the internet connection and open Outlook Web in a browser to see whether mail works there.",
+            "Click Send/Receive on Windows or refresh the inbox, then restart Outlook.",
+            "Check the status bar for Working Offline and turn it off if enabled.",
+            "Restart the computer and reconnect the VPN if you are working remotely.",
+            "Check mailbox storage in Outlook or Outlook Web and empty Deleted Items if the mailbox is full.",
+            "If Outlook Web works but the desktop app does not, contact the service desk with the account, error, and whether cached mode is enabled."
+        ],
+        "escalate": "Do not delete and recreate your Outlook profile unless instructed. It can remove locally stored data and settings."
+    },
+    {
+        "id": "KB001040",
+        "title": "Cannot send email or mailbox is full",
+        "category": "Email & Collaboration",
+        "tags": [
+            "email",
+            "outlook",
+            "mailbox",
+            "quota"
+        ],
+        "summary": "Email stays in the Outbox, sends fail with a quota or size error, or the mailbox is nearly full.",
+        "steps": [
+            "Open the Outbox and check whether a large attachment or an old message is blocking the queue.",
+            "Remove the attachment or share it through OneDrive or SharePoint instead.",
+            "Check your mailbox storage in Outlook or Outlook Web and empty Deleted Items and Junk Email.",
+            "Archive or delete large messages and old folders you no longer need.",
+            "Retry sending a short test message without attachments.",
+            "Contact the service desk with the exact error, attachment size, and current mailbox usage."
+        ],
+        "escalate": "If your quota is already correct but mail still fails, the service desk may need to check the mailbox or message trace."
+    },
+    {
+        "id": "KB001041",
+        "title": "Teams audio or video not working",
+        "category": "Email & Collaboration",
+        "tags": [
+            "teams",
+            "audio",
+            "video",
+            "headset"
+        ],
+        "summary": "Other people cannot hear you, you cannot hear them, or your camera does not work in Teams.",
+        "steps": [
+            "In Teams, open Settings > Devices and confirm the correct microphone, speaker, and camera are selected.",
+            "Check that the headset or camera is connected and not muted. Try another USB port.",
+            "Test the devices in Teams settings using the Make a test call option.",
+            "Check operating system microphone and camera permissions for Teams.",
+            "Restart Teams, then restart the computer if the devices still do not appear.",
+            "Try the Teams web app to determine whether the issue is with the desktop app."
+        ],
+        "escalate": "If the headset works in other apps but not Teams, include the headset model and Teams version in your ticket."
+    },
+    {
+        "id": "KB001042",
+        "title": "Teams screen sharing fails",
+        "category": "Email & Collaboration",
+        "tags": [
+            "teams",
+            "screen sharing",
+            "meeting",
+            "macos"
+        ],
+        "summary": "The Share button is missing, screen sharing fails, or other participants see a black screen.",
+        "steps": [
+            "Confirm you are signed in to Teams with your work account and are not in a restricted meeting.",
+            "Close apps that may block capture, such as other video conferencing tools or screen recorders.",
+            "Restart Teams and try sharing a single window instead of the entire screen.",
+            "Update Teams and the graphics driver, then restart the computer.",
+            "Try the Teams web app or a different browser to see whether sharing works there.",
+            "Contact the service desk with the meeting type, operating system, and any error message."
+        ],
+        "escalate": "On managed Macs, screen recording permission may be controlled by IT. Do not change security settings without guidance."
+    },
+    {
+        "id": "KB001043",
+        "title": "Calendar invites not appearing",
+        "category": "Email & Collaboration",
+        "tags": [
+            "calendar",
+            "outlook",
+            "meeting",
+            "invite"
+        ],
+        "summary": "Meeting invites do not appear in your calendar, or responses and updates are missing.",
+        "steps": [
+            "Check Junk Email and Deleted Items for the invite, and search for the meeting subject.",
+            "Open Outlook Web and check whether the invite appears there.",
+            "Confirm the invite was sent to the correct email address and not an old alias.",
+            "Check your calendar view and time zone, and make sure the meeting is not hidden in a secondary calendar.",
+            "Restart Outlook and force a send/receive. Reconnect the VPN if working remotely.",
+            "If the organizer sees you as invited but you do not, contact the service desk with the meeting subject and organizer."
+        ],
+        "escalate": "Delegates and room mailboxes may need special permissions. Do not change delegate settings without the owner’s approval."
+    },
+    {
+        "id": "KB001044",
+        "title": "Account locked or password reset",
+        "category": "Accounts & Security",
+        "tags": [
+            "password",
+            "account",
+            "lockout",
+            "sign-in"
+        ],
+        "summary": "Your account is locked, your password expired, or you cannot sign in to company services.",
+        "steps": [
+            "Use the company self-service password portal if you can access it, and follow the identity-verification prompts.",
+            "If your account is locked, wait 15 minutes after changing your password before trying again.",
+            "Update the saved password on your phone, email app, and other devices that may be retrying the old password.",
+            "Disconnect and reconnect the VPN, and sign out of Microsoft 365 apps before signing in again.",
+            "If self-service fails, contact the service desk and be ready to verify your identity.",
+            "Never share your password or MFA code with anyone, including someone claiming to be from IT."
+        ],
+        "escalate": "Repeated lockouts after a password change usually mean an old saved credential is still retrying. The service desk can help identify it."
+    },
+    {
+        "id": "KB001045",
+        "title": "Lost or replaced MFA device",
+        "category": "Accounts & Security",
+        "tags": [
+            "mfa",
+            "authenticator",
+            "phone",
+            "security"
+        ],
+        "summary": "You have a new phone, lost your MFA device, or cannot approve sign-in prompts.",
+        "steps": [
+            "Try another registered method, such as a phone call, SMS, or hardware security key.",
+            "If you still have the old device, use its verification code before removing it.",
+            "Contact the service desk or security team and complete identity verification.",
+            "After approval, register the new device in the MFA portal and test sign-in.",
+            "Remove the lost device from your MFA methods once the new device works.",
+            "Report a lost device that may contain company data so it can be wiped or disabled."
+        ],
+        "escalate": "If you receive an MFA prompt you did not start, deny it and report it immediately. Your password may be compromised."
+    },
+    {
+        "id": "KB001046",
+        "title": "Report a suspicious email or phishing attempt",
+        "category": "Accounts & Security",
+        "tags": [
+            "phishing",
+            "email",
+            "security",
+            "report"
+        ],
+        "summary": "You received an unexpected email asking you to sign in, open an attachment, or share information.",
+        "steps": [
+            "Do not click links, open attachments, or reply to the message.",
+            "Use the Report Phishing button in Outlook or forward the message to the security team using the approved address.",
+            "If you already clicked a link, disconnect from the network and do not enter credentials.",
+            "If you entered your password, change it from a known safe device and contact security immediately.",
+            "Keep the original message so the security team can investigate. Do not delete it until advised.",
+            "Warn colleagues only if the message appears to have gone to a wider group."
+        ],
+        "escalate": "Treat suspected credential theft as urgent. Contact the security team or service desk by phone rather than email."
+    },
+    {
+        "id": "KB001047",
+        "title": "Request access to a shared drive",
+        "category": "Accounts & Security",
+        "tags": [
+            "shared drive",
+            "access",
+            "permissions",
+            "approval"
+        ],
+        "summary": "You need access to a shared drive, folder, or team site and cannot open it.",
+        "steps": [
+            "Confirm the exact path or URL and whether a teammate can access it.",
+            "Submit an access request through the service catalog, including the folder path and the level of access you need.",
+            "Ask the folder owner or your manager to approve the request.",
+            "After approval, sign out and back in or restart the computer to refresh permissions.",
+            "Open the drive using the approved method — mapped drive, shortcut, or browser — and test access.",
+            "If access still fails, send the service desk the path, approval reference, and error message."
+        ],
+        "escalate": "Do not request broad access or share another person’s credentials. Access must be approved by the data owner."
+    },
+    {
+        "id": "KB001048",
+        "title": "BitLocker recovery key requested",
+        "category": "Accounts & Security",
+        "tags": [
+            "bitlocker",
+            "encryption",
+            "recovery key",
+            "windows"
+        ],
+        "summary": "A Windows laptop asks for a BitLocker recovery key at startup or after a hardware change.",
+        "steps": [
+            "Look for the recovery key ID shown on the BitLocker screen and note it exactly.",
+            "On another device, sign in to the company BitLocker recovery portal or your Microsoft work account.",
+            "Find the device by name or recovery key ID, then carefully enter the 48-digit key on the locked laptop.",
+            "If the key is not listed, contact the service desk with the device name, key ID, and your location.",
+            "Do not repeatedly guess the key. Too many failed attempts can lengthen recovery.",
+            "After signing in, restart normally and report any hardware or firmware change that triggered the prompt."
+        ],
+        "escalate": "Never share a BitLocker recovery key by email or chat. The service desk will verify your identity before helping."
+    },
+    {
+        "id": "KB001049",
+        "title": "Monitor flickering or wrong resolution",
+        "category": "Displays & Audio",
+        "tags": [
+            "monitor",
+            "flicker",
+            "resolution",
+            "display"
+        ],
+        "summary": "The display flickers, shows the wrong resolution, or has black bars and blurry text.",
+        "steps": [
+            "Reseat the video cable at both ends and try a different cable or port.",
+            "Confirm the monitor is set to its native resolution and recommended refresh rate in display settings.",
+            "Update the graphics driver and dock firmware from Software Center.",
+            "Disconnect the dock and connect the monitor directly to the laptop to isolate the dock.",
+            "Test the monitor on another computer or try another monitor on your computer.",
+            "If flickering continues at the native settings, contact the service desk with the monitor model and connection type."
+        ],
+        "escalate": "Flickering combined with a burning smell or visible cable damage is a safety issue. Stop using the equipment."
+    },
+    {
+        "id": "KB001050",
+        "title": "Headset microphone not working",
+        "category": "Displays & Audio",
+        "tags": [
+            "headset",
+            "microphone",
+            "audio",
+            "teams"
+        ],
+        "summary": "Others cannot hear you, your voice is distorted, or the microphone is not detected.",
+        "steps": [
+            "Check the headset mute switch and make sure the microphone boom is positioned near your mouth.",
+            "Disconnect and reconnect the headset, or try another USB port or audio jack.",
+            "Select the correct microphone as the default input device in system sound settings and in Teams or Zoom.",
+            "Check microphone permissions for the app in operating system privacy settings.",
+            "Test the microphone in a Teams test call or the system sound recorder.",
+            "Try the headset on another computer or test another headset on yours, then contact the service desk with the model."
+        ],
+        "escalate": "If the microphone works in one app but not another, the app’s device or permission settings are the most likely cause."
+    }
+]

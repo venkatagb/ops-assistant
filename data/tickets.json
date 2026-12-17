@@ -1,0 +1,62 @@
+[
+  {
+    "ticket_id": "INC-2001",
+    "employee_id": "EMP1024",
+    "category": "Hardware",
+    "title": "Laptop battery drains rapidly",
+    "description": "Drops from 100% to 15% in under 90 minutes during calls.",
+    "priority": "Medium",
+    "status": "In Progress",
+    "created_at": "2026-12-10T09:30:00Z"
+  },
+  {
+    "ticket_id": "INC-2002",
+    "employee_id": "EMP1048",
+    "category": "VPN",
+    "title": "VPN split tunnel disconnects",
+    "description": "Drops every 15 minutes on office Wi-Fi.",
+    "priority": "High",
+    "status": "Open",
+    "created_at": "2026-12-14T14:10:00Z"
+  },
+  {
+    "ticket_id": "INC-2003",
+    "employee_id": "EMP1024",
+    "category": "VPN",
+    "title": "VPN is not running",
+    "description": "Unable to reach remote server.",
+    "priority": "Medium",
+    "status": "Open",
+    "created_at": "2026-12-17T07:10:37.738679+00:00"
+  },
+  {
+    "ticket_id": "INC-2004",
+    "employee_id": "EMP1048",
+    "category": "Hardware",
+    "title": "Laptop is slow, all the applications are crashing",
+    "description": "Unable to perform tasks on my laptop.",
+    "priority": "Medium",
+    "status": "Open",
+    "created_at": "2026-12-17T07:24:18.607301+00:00"
+  },
+  {
+    "ticket_id": "INC-2005",
+    "employee_id": "EMP1048",
+    "category": "Identity",
+    "title": "lost my mfa device",
+    "description": "please check and confirm how to raise a new mfa device replacement.",
+    "priority": "Medium",
+    "status": "Open",
+    "created_at": "2026-12-17T07:48:52.668046+00:00"
+  },
+  {
+    "ticket_id": "INC-2006",
+    "employee_id": "EMP1024",
+    "category": "Software",
+    "title": "microsoft 365 issue",
+    "description": "microsoft 365 issue",
+    "priority": "Medium",
+    "status": "Open",
+    "created_at": "2026-12-17T10:22:34.577874+00:00"
+  }
+]
