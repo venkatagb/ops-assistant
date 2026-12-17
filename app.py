@@ -4,21 +4,24 @@ import streamlit as st
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage
 
-from config import AppConfig, load_config
+from config import AppConfig, ConfigError, load_config
 from graph import build_agent
 from schema import ChatMessage, SessionMemory, TicketDraft
 
+# UI choices and fallback text shared by the Streamlit views.
 CATEGORIES = ["VPN", "Hardware", "Identity", "Software", "Other"]
 PRIORITIES = ["Low", "Medium", "High"]
 TICKET_TRIGGER_WORDS = ("ticket", "raise", "create", "incident", "log an issue", "report an issue")
 FALLBACK_RESPONSE = "I couldn't generate a response."
 
 
+# Create a fresh per-browser session state container.
 def new_session_memory() -> SessionMemory:
     """Create a fresh Streamlit session memory object."""
     return SessionMemory()
 
 
+# Decide whether the UI should open the interactive ticket creation form.
 def is_ticket_flow(user_text: str, graph_result: dict) -> bool:
     """Detect whether the current turn is part of a ticket creation flow."""
     intent = graph_result.get("intent")
@@ -35,18 +38,33 @@ def is_ticket_flow(user_text: str, graph_result: dict) -> bool:
     return False
 
 
-def build_log_entry(graph_result: dict) -> str:
+# Calculate estimated USD cost from token counts and per-million prices.
+def estimate_cost(input_tokens: int, output_tokens: int, config: AppConfig) -> float:
+    """Estimate query cost from per-million token prices in config.yaml."""
+    input_cost = input_tokens / 1_000_000 * config.model.input_cost_per_million
+    output_cost = output_tokens / 1_000_000 * config.model.output_cost_per_million
+    return input_cost + output_cost
+
+
+# Format the sidebar execution log for one query/turn.
+def build_log_entry(graph_result: dict, config: AppConfig | None = None) -> str:
     """Format a workflow execution log entry from graph state fields."""
+    app_config = config or load_config()
     intent = graph_result.get("intent", "unknown")
     emp_id = graph_result.get("employee_id") or "N/A"
     dup = graph_result.get("duplicate_found", False)
     tool_out = graph_result.get("tool_output") or "(No external tool executed)"
+    input_tokens = int(graph_result.get("input_tokens", 0) or 0)
+    output_tokens = int(graph_result.get("output_tokens", 0) or 0)
+    cost = estimate_cost(input_tokens, output_tokens, app_config)
     return (
         f"INTENT: {intent} | EMP: {emp_id} | DUPLICATE: {dup}\n"
+        f"TOKENS: {input_tokens} in / {output_tokens} out | EST. COST: ${cost:.6f}\n"
         f"---\n{tool_out}"
     )
 
 
+# Pre-fill the ticket form from router-extracted values with safe defaults.
 def build_ticket_draft(graph_result: dict) -> TicketDraft:
     """Build a validated UI ticket draft from router-extracted fields."""
     category = graph_result.get("category")
@@ -60,6 +78,7 @@ def build_ticket_draft(graph_result: dict) -> TicketDraft:
     )
 
 
+# Check required ticket form fields before sending them to the graph.
 def validate_ticket_form(
     employee_id: str,
     title: str,
@@ -75,6 +94,7 @@ def validate_ticket_form(
     )
 
 
+# Turn submitted form fields into a normal user message for the graph.
 def format_ticket_submission(
     employee_id: str,
     category: str,
@@ -93,6 +113,7 @@ def format_ticket_submission(
     )
 
 
+# Pick the latest non-empty assistant reply from graph messages.
 def extract_final_ai_message(messages: list) -> str:
     """Return the latest non-empty AI message content, or a fallback."""
     return next(
@@ -101,27 +122,36 @@ def extract_final_ai_message(messages: list) -> str:
     )
 
 
-def init_session_state() -> None:
+# Create Streamlit memory and compiled graph once per browser session.
+def init_session_state(config: AppConfig | None = None) -> None:
     """Initialize Streamlit memory and the compiled agent once per session."""
     if "memory" not in st.session_state:
         st.session_state.memory = new_session_memory()
     if "agent" not in st.session_state:
-        st.session_state.agent = build_agent()
+        st.session_state.agent = build_agent(config or load_config())
 
 
-def _run_graph_turn(prompt_text: str) -> None:
+# Run one user query through the graph, log results, and update UI memory.
+def _run_graph_turn(prompt_text: str, config: AppConfig | None = None) -> None:
     """Send a user message (from chat input or ticket form) through the LangGraph agent."""
+    app_config = config or load_config()
     memory: SessionMemory = st.session_state.memory
     memory.ui_messages.append(ChatMessage(role="user", content=prompt_text))
-    config = {"configurable": {"thread_id": memory.thread_id}}
+    run_config = {"configurable": {"thread_id": memory.thread_id}}
+    input_tokens = 0
+    output_tokens = 0
+    estimated_cost = 0.0
 
     try:
         result = st.session_state.agent.invoke(
             {"messages": [HumanMessage(content=prompt_text)]},
-            config=config,
+            config=run_config,
         )
 
-        memory.tool_logs.append(build_log_entry(result))
+        input_tokens = int(result.get("input_tokens", 0) or 0)
+        output_tokens = int(result.get("output_tokens", 0) or 0)
+        estimated_cost = estimate_cost(input_tokens, output_tokens, app_config)
+        memory.tool_logs.append(build_log_entry(result, app_config))
 
         if is_ticket_flow(prompt_text, result):
             memory.show_ticket_form = True
@@ -133,22 +163,45 @@ def _run_graph_turn(prompt_text: str) -> None:
         final_ai = extract_final_ai_message(result.get("messages", []))
 
     except Exception as exc:
-        final_ai = f"Workflow error: {exc}"
-        memory.tool_logs.append(f"ERROR: {exc}")
+        final_ai = f"Workflow error: {type(exc).__name__}: {exc}"
+        memory.tool_logs.append(build_log_entry({"tool_output": final_ai}, app_config))
         memory.show_ticket_form = False
 
-    memory.ui_messages.append(ChatMessage(role="assistant", content=final_ai))
+    memory.ui_messages.append(
+        ChatMessage(
+            role="assistant",
+            content=final_ai,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            estimated_cost_usd=estimated_cost,
+        )
+    )
 
 
+# Streamlit entry point: load config, initialize state, and render the app.
 def main() -> None:
     load_dotenv()
-    config: AppConfig = load_config()
-
     st.set_page_config(page_title="AI IT Support Assistant", page_icon="🛠️", layout="centered")
     st.title("AI IT Support Assistant")
     st.caption("LangGraph Explicit Workflow • Conditional Router • Ticket Validation • Knowledge Base")
 
-    init_session_state()
+    try:
+        config: AppConfig = load_config()
+    except ConfigError as exc:
+        st.error(f"Configuration error: {exc}")
+        st.stop()
+        return
+
+    try:
+        init_session_state(config)
+    except Exception as exc:
+        st.error(
+            f"Unable to initialize the AI workflow: {type(exc).__name__}: {exc}. "
+            "Check your API key and configuration."
+        )
+        st.stop()
+        return
+
     memory: SessionMemory = st.session_state.memory
 
     # --- Sidebar Controls & Execution Trace ---
@@ -169,6 +222,11 @@ def main() -> None:
     for msg in memory.ui_messages:
         with st.chat_message(msg.role):
             st.markdown(msg.content)
+            if msg.role == "assistant":
+                st.caption(
+                    f"Tokens: {msg.input_tokens:,} in / {msg.output_tokens:,} out • "
+                    f"Est. cost: ${msg.estimated_cost_usd:.6f}"
+                )
 
     # --- Interactive Ticket Form (Shown when Create Flow Needs Details) ---
     if memory.show_ticket_form:
@@ -252,14 +310,14 @@ def main() -> None:
                         title_input,
                         desc_input,
                     )
-                    _run_graph_turn(formatted_submission)
+                    _run_graph_turn(formatted_submission, config)
                     st.rerun()
 
     # --- Standard Chat Input ---
     user_input = st.chat_input("Post your query, check status, get help")
 
     if user_input:
-        _run_graph_turn(user_input)
+        _run_graph_turn(user_input, config)
         st.rerun()
 
 

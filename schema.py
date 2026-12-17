@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 
 # --- Agent structured-output and graph state schemas ---
+# Structured router output: intent plus extracted ticket/employee fields.
 class RouteDecision(BaseModel):
     intent: Literal["knowledge", "lookup", "create", "clarify"] = Field(
         description=(
@@ -49,6 +50,7 @@ class RouteDecision(BaseModel):
     )
 
 
+# Graph state shared by all nodes for the current conversation turn.
 class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
     intent: str
@@ -61,14 +63,21 @@ class AgentState(TypedDict):
     duplicate_found: bool
     tool_output: str
     missing_info_prompt: Optional[str]
+    input_tokens: int
+    output_tokens: int
 
 
 # --- Streamlit session memory schemas ---
+# One displayed chat message, including per-query token/cost stats for assistant replies.
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+    estimated_cost_usd: float = 0.0
 
 
+# Editable values used to pre-fill the Streamlit ticket creation form.
 class TicketDraft(BaseModel):
     employee_id: str = ""
     category: str = "VPN"
@@ -77,6 +86,7 @@ class TicketDraft(BaseModel):
     priority: str = "Medium"
 
 
+# Per-browser-session UI state: messages, logs, thread ID, and ticket form state.
 class SessionMemory(BaseModel):
     thread_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     ui_messages: list[ChatMessage] = Field(default_factory=list)
