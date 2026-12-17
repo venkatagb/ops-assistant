@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-from typing import TextIO
 
 BASE_LOGGER_NAME = "ops_assistant"
 DEFAULT_DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -50,30 +49,25 @@ def get_logger(aspect: str = "app") -> logging.Logger:
 def configure_logging(
     debug: bool = False,
     include_datetime: bool = True,
-    stream: TextIO | None = None,
-    force: bool = False,
 ) -> logging.Logger:
-    """Set the log level, timestamp option, and output stream for the app."""
+    """Set the log level and timestamp option for the app."""
     base_logger = logging.getLogger(BASE_LOGGER_NAME)
     level = logging.DEBUG if debug else logging.INFO
     base_logger.setLevel(level)
     base_logger.propagate = False
 
-    if force or not base_logger.handlers:
-        for handler in list(base_logger.handlers):
-            base_logger.removeHandler(handler)
-            handler.close()
-        handler = logging.StreamHandler(stream or sys.stderr)
-        base_logger.addHandler(handler)
+    for handler in list(base_logger.handlers):
+        base_logger.removeHandler(handler)
+        handler.close()
 
-    for handler in base_logger.handlers:
-        handler.setLevel(level)
-        handler.setFormatter(AppLogFormatter(include_datetime=include_datetime))
-
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setLevel(level)
+    handler.setFormatter(AppLogFormatter(include_datetime=include_datetime))
+    base_logger.addHandler(handler)
     return base_logger
 
 
-def parse_logging_args(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_logging_args() -> argparse.Namespace:
     """Read --debug and --no-datetime while ignoring Streamlit's own arguments."""
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--debug", action="store_true", help="Enable DEBUG logging")
@@ -82,20 +76,14 @@ def parse_logging_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Hide datetime stamps in log lines",
     )
-    args, _ = parser.parse_known_args(argv)
+    args, _ = parser.parse_known_args()
     return args
 
 
-def configure_logging_from_cli(
-    argv: list[str] | None = None,
-    stream: TextIO | None = None,
-    force: bool = False,
-) -> logging.Logger:
+def configure_logging_from_cli() -> logging.Logger:
     """Configure logging from command-line flags such as --debug."""
-    args = parse_logging_args(argv)
+    args = parse_logging_args()
     return configure_logging(
         debug=args.debug,
         include_datetime=not args.no_datetime,
-        stream=stream,
-        force=force,
     )

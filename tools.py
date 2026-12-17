@@ -28,14 +28,6 @@ class DataFileError(RuntimeError):
 _CONFIG: AppConfig | None = None
 
 
-def configure_tools(config: AppConfig | None = None) -> AppConfig:
-    """Set the config used by tools (also useful for isolated tests)."""
-    global _CONFIG
-    _CONFIG = config or load_config()
-    logger.debug("Tool configuration updated")
-    return _CONFIG
-
-
 def get_config() -> AppConfig:
     """Return the active config, loading config.yaml on first use."""
     global _CONFIG
@@ -50,12 +42,10 @@ def _storage_path(attribute: str) -> Path:
     return resolve_path(getattr(get_config().storage, attribute))
 
 
-def _load_json(path: Path, *, required: bool = True) -> list[dict]:
+def _load_json(path: Path) -> list[dict]:
     """Load a JSON list file and raise DataFileError if it cannot be used."""
     if not path.exists():
-        if required:
-            raise DataFileError(f"Data file not found: {path}")
-        return []
+        raise DataFileError(f"Data file not found: {path}")
 
     try:
         with path.open("r", encoding="utf-8") as file:

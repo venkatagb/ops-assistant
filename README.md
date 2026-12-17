@@ -157,10 +157,9 @@ Tools are plain functions decorated with `@tool`. They are called directly by gr
 | Helper | What it does |
 |---|---|
 | `DataFileError` | Error raised when a data file is missing, unreadable, or malformed. |
-| `configure_tools(config)` | Sets the active config used by tools, mainly for tests. |
 | `get_config()` | Lazily loads the active config on first use. |
 | `_storage_path(attribute)` | Resolves a configured file path. |
-| `_load_json(path, required=True)` | Loads and validates a JSON list; raises `DataFileError` on problems. |
+| `_load_json(path)` | Loads and validates a JSON list; raises `DataFileError` on problems. |
 | `_load_employees()` | Loads employee rows from `employees.csv`. |
 | `_find_employee(employee_id)` | Finds one employee by ID. |
 | `_normalize_ticket_id(ticket_id)` | Normalizes IDs so `INC2001`, `inc-2001`, and `INC-2001` all match. |
