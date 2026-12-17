@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import os
 from datetime import datetime, timezone
@@ -8,11 +9,20 @@ from typing import Literal
 
 from langchain_core.tools import tool
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
-KB_PATH = DATA_DIR / "knowledge_base.json"
-TICKETS_PATH = DATA_DIR / "tickets.json"
-EMPLOYEES_PATH = DATA_DIR / "employees.json"
+from config import AppConfig, load_config, resolve_path
+
+CONFIG = load_config()
+
+
+def configure_tools(config: AppConfig | None = None) -> AppConfig:
+    """Replace the config used by tools (also useful for isolated tests)."""
+    global CONFIG
+    CONFIG = config or load_config()
+    return CONFIG
+
+
+def _storage_path(attribute: str) -> Path:
+    return resolve_path(getattr(CONFIG.storage, attribute))
 
 
 def _load_json(path: Path) -> list[dict]:
@@ -20,6 +30,32 @@ def _load_json(path: Path) -> list[dict]:
         return []
     with path.open("r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def _load_employees() -> list[dict]:
+    """Load employee records from the configured CSV file."""
+    employees_path = _storage_path("employees_path")
+    if not employees_path.exists():
+        return []
+    with employees_path.open("r", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _find_employee(employee_id: str) -> dict | None:
+    """Return the employee record matching employee_id, if it exists."""
+    emp_id = employee_id.strip().upper()
+    return next(
+        (e for e in _load_employees() if e["employee_id"].upper() == emp_id),
+        None,
+    )
+
+
+def _normalize_ticket_id(ticket_id: str) -> str:
+    """Normalize ticket IDs so INC2001 and inc-2001 both match INC-2001."""
+    normalized = ticket_id.strip().upper().replace(" ", "").replace("_", "-")
+    if normalized.startswith("INC") and "-" not in normalized:
+        normalized = f"INC-{normalized[3:]}"
+    return normalized
 
 
 def _save_json_atomic(path: Path, data: list[dict]) -> None:
@@ -33,12 +69,16 @@ def _save_json_atomic(path: Path, data: list[dict]) -> None:
 @tool
 def search_knowledge_base(query: str) -> str:
     """Search the local IT knowledge base for troubleshooting articles and runbooks."""
-    articles = _load_json(KB_PATH)
-    terms = [t.lower() for t in query.split() if len(t) > 2]
+    articles = _load_json(_storage_path("knowledge_base_path"))
+    min_term_length = CONFIG.knowledge_base.min_term_length
+    terms = [t.lower() for t in query.split() if len(t) >= min_term_length]
     scored: list[tuple[int, dict]] = []
 
     for article in articles:
-        haystack = f"{article.get('title', '')} {article.get('category', '')} {article.get('steps', '')}".lower()
+        haystack = (
+            f"{article.get('title', '')} {article.get('category', '')} "
+            f"{article.get('steps', '')}"
+        ).lower()
         score = sum(haystack.count(term) for term in terms)
         if score > 0:
             scored.append((score, article))
@@ -48,7 +88,7 @@ def search_knowledge_base(query: str) -> str:
         return "[KB] No matching knowledge base articles found."
 
     lines = []
-    for _, art in scored[:3]:
+    for _, art in scored[: CONFIG.knowledge_base.top_k]:
         lines.append(
             f"[KB:{art['id']}] {art['title']} ({art['category']}): {art['steps']}"
         )
@@ -56,17 +96,34 @@ def search_knowledge_base(query: str) -> str:
 
 
 @tool
-def lookup_tickets(employee_id: str, ticket_id: str | None = None) -> str:
-    """Look up an employee profile and existing IT support tickets from local storage."""
-    emp_id = employee_id.strip().upper()
-    employees = _load_json(EMPLOYEES_PATH)
-    employee = next((e for e in employees if e["employee_id"].upper() == emp_id), None)
+def lookup_tickets(employee_id: str | None = None, ticket_id: str | None = None) -> str:
+    """Look up IT support tickets by ticket ID or by employee ID.
 
-    tickets = _load_json(TICKETS_PATH)
-    matches = [t for t in tickets if t["employee_id"].upper() == emp_id]
+    A ticket_id lookup does not require an employee_id; the employee is resolved
+    from the matching ticket record.
+    """
+    tickets = _load_json(_storage_path("tickets_path"))
+    emp_id = (employee_id or "").strip().upper()
+
     if ticket_id:
-        matches = [t for t in matches if t["ticket_id"].upper() == ticket_id.strip().upper()]
+        target_ticket_id = _normalize_ticket_id(ticket_id)
+        matches = [
+            t
+            for t in tickets
+            if _normalize_ticket_id(t["ticket_id"]) == target_ticket_id
+        ]
+        if matches:
+            # A ticket ID is globally unique, so use its owner rather than
+            # requiring the caller to supply an employee ID.
+            emp_id = matches[0]["employee_id"].strip().upper()
+        elif not emp_id:
+            return f"[TICKET] No matching ticket found for {target_ticket_id}."
+    elif emp_id:
+        matches = [t for t in tickets if t["employee_id"].upper() == emp_id]
+    else:
+        return "[ERROR] Provide an employee_id or ticket_id to look up tickets."
 
+    employee = _find_employee(emp_id) if emp_id else None
     emp_summary = (
         f"[EMPLOYEE] {employee['name']} ({employee['employee_id']}, {employee['department']}, {employee['device']})"
         if employee
@@ -94,22 +151,28 @@ def create_ticket(
 ) -> str:
     """Create a new IT support ticket after validating required fields and checking for duplicates."""
     emp_id = employee_id.strip().upper()
-    employees = _load_json(EMPLOYEES_PATH)
-    if not any(e["employee_id"].upper() == emp_id for e in employees):
+    if not _find_employee(emp_id):
         return f"[ERROR] Cannot create ticket: unknown employee_id '{emp_id}'. Ask the user to verify their ID."
 
-    if len(title.strip()) < 4 or len(description.strip()) < 8:
+    ticket_settings = CONFIG.tickets
+    if (
+        len(title.strip()) < ticket_settings.min_title_length
+        or len(description.strip()) < ticket_settings.min_description_length
+    ):
         return "[ERROR] Cannot create ticket: provide a clearer title and issue description."
 
-    tickets = _load_json(TICKETS_PATH)
+    tickets_path = _storage_path("tickets_path")
+    tickets = _load_json(tickets_path)
 
     # Duplicate check: avoid opening a second active ticket in the same category for the same user.
+    duplicate_statuses = set(ticket_settings.duplicate_statuses)
     duplicate = next(
         (
-            t for t in tickets
+            t
+            for t in tickets
             if t["employee_id"].upper() == emp_id
             and t["category"].lower() == category.lower()
-            and t["status"] in {"Open", "In Progress"}
+            and t["status"] in duplicate_statuses
         ),
         None,
     )
@@ -119,7 +182,7 @@ def create_ticket(
             f"({duplicate['title']}, Status: {duplicate['status']}). No new ticket created."
         )
 
-    next_num = 2001
+    next_num = ticket_settings.start_number
     for t in tickets:
         try:
             num = int(str(t["ticket_id"]).split("-")[-1])
@@ -133,12 +196,12 @@ def create_ticket(
         "category": category,
         "title": title.strip(),
         "description": description.strip(),
-        "priority": priority,
+        "priority": priority or ticket_settings.default_priority,
         "status": "Open",
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     tickets.append(new_ticket)
-    _save_json_atomic(TICKETS_PATH, tickets)
+    _save_json_atomic(tickets_path, tickets)
 
     return (
         f"[CREATED] Ticket {new_ticket['ticket_id']} opened for {emp_id} "
@@ -147,4 +210,3 @@ def create_ticket(
 
 
 TOOLS = [search_knowledge_base, lookup_tickets, create_ticket]
-

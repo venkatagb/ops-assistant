@@ -1,0 +1,28 @@
+model:
+  name: gpt-4o-mini
+  temperature: 0.0
+  max_tokens: 512
+
+router:
+  temperature: 0.0
+
+knowledge_base:
+  top_k: 3
+  min_term_length: 3
+
+tickets:
+  start_number: 2001
+  min_title_length: 4
+  min_description_length: 8
+  default_priority: Medium
+  duplicate_statuses:
+    - Open
+    - In Progress
+
+storage:
+  knowledge_base_path: data/knowledge_base.json
+  tickets_path: data/tickets.json
+  employees_path: data/employees.csv
+
+app:
+  max_log_entries: 6

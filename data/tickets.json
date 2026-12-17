@@ -58,5 +58,25 @@
     "priority": "Medium",
     "status": "Open",
     "created_at": "2026-12-17T10:22:34.577874+00:00"
+  },
+  {
+    "ticket_id": "INC-2007",
+    "employee_id": "EMP1048",
+    "category": "Software",
+    "title": "Email Issue",
+    "description": "Unable to send and receive emails.",
+    "priority": "Low",
+    "status": "Open",
+    "created_at": "2026-12-17T12:01:10.238787+00:00"
+  },
+  {
+    "ticket_id": "INC-2008",
+    "employee_id": "EMP1044",
+    "category": "VPN",
+    "title": "My VPN is not working",
+    "description": "My VPN is not working",
+    "priority": "High",
+    "status": "Open",
+    "created_at": "2026-12-17T13:39:27.269264+00:00"
   }
 ]
